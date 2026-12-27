@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-*/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+*.db
+*.db-journal
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/
