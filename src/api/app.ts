@@ -3,10 +3,10 @@
 // -> JSON body (100 KB, strict) -> CSRF hook -> session hook -> rate-limit hook -> routes
 // -> JSON 404 -> error envelope.
 //
-// Module routers (auth, events, and later holds/orders/payments/tickets/admin) are mounted in
+// Module routers (auth, events, holds, orders + simulated payments, tickets, admin) are mounted in
 // `createApp` on the `/api` router built by `buildBaseChain`, where the shared `db`, `cfg` and
-// clock are in scope. B2–B4 add one `api.use('<path>', create<X>Router(db, cfg, now))` line in the
-// marked mount block below. Tests can still bypass createApp and pass their own router through
+// clock are in scope. Payment endpoints live under `/orders` (there is no separate `/payments`
+// router). Tests can still bypass createApp and pass their own router through
 // `buildBaseChain(cfg, { mount })`.
 import express, { Router, type Express, type RequestHandler } from 'express';
 import { JSON_BODY_LIMIT_BYTES } from '@shared/constants';
@@ -24,6 +24,9 @@ import { errorHandler, notFoundHandler } from './middleware/errors';
 import { createAuthRouter } from './modules/auth/routes';
 import { createEventsRouter } from './modules/events/routes';
 import { createHoldsRouter } from './modules/holds/routes';
+import { createOrdersRouter } from './modules/orders/routes';
+import { createTicketsRouter } from './modules/tickets/routes';
+import { createAdminRouter } from './modules/admin/routes';
 
 export interface BaseChainOptions {
   /** Replaces the no-op CSRF hook (A4: Origin/Referer + double-submit `X-CSRF-Token`). */
@@ -138,11 +141,10 @@ export function createApp(cfg: Config, options: AppOptions = {}): Express {
     rateLimit: createRateLimitMiddleware(),
     ...chainOptions,
     mount: (api) => {
-      // Module routers (B1–B4): each gets the same db, cfg and clock. Later tasks add lines here:
-      //   api.use('/orders', createOrdersRouter(db, cfg, now));
-      //   api.use('/payments', createPaymentsRouter(db, cfg, now));
-      //   api.use('/tickets', createTicketsRouter(db, cfg, now));
-      //   api.use('/admin', createAdminRouter(db, cfg, now));
+      // Module routers: each gets the same db, cfg and clock.
+      api.use('/orders', createOrdersRouter(db, cfg, now));
+      api.use('/tickets', createTicketsRouter(db, cfg, now));
+      api.use('/admin', createAdminRouter(db, cfg, now));
       api.use('/auth', createAuthRouter(db, cfg, now));
       api.use('/events', createEventsRouter(db, cfg, now));
       api.use('/holds', createHoldsRouter(db, cfg, now));
