@@ -1,0 +1,33 @@
+{
+  "name": "campus-event",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "src/api",
+    "src/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @campus-event/api",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start --workspace @campus-event/api",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "seed": "tsx --tsconfig src/api/tsconfig.json db/seed.ts",
+    "invariants": "tsx --tsconfig src/api/tsconfig.json src/api/db/invariants.ts",
+    "size": "node scripts/perf/check-size.mjs",
+    "traceability": "node scripts/check-traceability.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
