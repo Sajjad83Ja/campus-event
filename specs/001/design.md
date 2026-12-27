@@ -1,7 +1,7 @@
 # Spec 001 — Design: Campus Event (Persian RTL ticket booking)
 
-- Status: draft for gate **G2** (architecture). Inputs: `specs/001/spec.md` (approved at G1), `specs/001/research-notes.md`, `specs/001/intake.md`, `docs/ux/*` (stage 2, in parallel).
-- Contract: `api/openapi.yaml` (23 operations, OpenAPI 3.1.0) is the frozen API contract after G2 approval.
+- Status: **approved at G2** (2026-12-27); contract frozen. Inputs: `specs/001/spec.md` (approved at G1), `specs/001/research-notes.md`, `specs/001/intake.md`, `docs/ux/*` (stage 2, in parallel).
+- Contract: `api/openapi.yaml` (23 operations, OpenAPI 3.1.0) is the **frozen** API contract (G2 approved 2026-12-27).
 - Decisions: `docs/adr/0001`–`0006`. Security: `specs/001/threat-model.md`, `specs/001/permission-matrix.md`. Tests: `specs/001/test-strategy.md`.
 - Internal docs are English; every user-facing string (API `message`, UI copy) is Persian (`fa-IR`). All timestamps are stored and transmitted as ISO-8601 UTC (`YYYY-MM-DDTHH:mm:ss.sssZ` from `Date.prototype.toISOString()` — fixed-width, so TEXT comparison is chronological).
 

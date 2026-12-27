@@ -1,6 +1,6 @@
 # ADR-0004: Simulated payment gateway, test cards, and idempotent confirmation
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 Spec 001 requires (R24–R32, R25, R31): a card-like simulated gateway page (`dir="ltr"` inputs, amount in Persian digits, cancel button); a documented test-card table (success `4242 4242 4242 4242`, declined `4000 0000 0000 0002`, timeout `4000 0000 0000 9995` after `PAYMENT_TIMEOUT_SECONDS` default 120, cancel → cancelled, any other number → declined); a single-use payment attempt id bound to order and amount; no PAN/expiry/CVV persisted or logged (only last-4 and outcome); confirmation with `Idempotency-Key` (UUID v4) processed in one atomic transaction; repeat with same key or any confirmation against a terminal order returns the original outcome (200) without a second ticket/charge/seat change; same key with a different payload → 422 `IDEMPOTENCY_KEY_REUSED`; keys retained ≥24 h; success sets order `paid`, hold `converted`, seats `sold`, issues one ticket per seat with ≥64 bits entropy; declined/cancelled/timeout fail or cancel the order, release the hold, free seats; expired hold → order `expired`, 409 `HOLD_EXPIRED`; amount computed only server-side, mismatch → 422 `AMOUNT_MISMATCH`. The timeout card must be testable without waiting 120 seconds. Research notes cite the Stripe Idempotency-Key pattern.

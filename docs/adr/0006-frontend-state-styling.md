@@ -1,6 +1,6 @@
 # ADR-0006: Frontend state management, data fetching, and styling
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 Spec 001 requires (R49–R58, R56, R52, R53): a Persian RTL SPA with event list (search/date filters, pagination), event detail with an accessible seat map, hold checkout with countdown, simulated gateway page, result page, My tickets, login/register, and admin pages (events list/new/edit, reservations). Every data view needs loading, empty and error states with retry; 401 redirects to login preserving the return path; 403 and 404 pages are Persian; forms need error summaries, `aria-describedby`, `aria-invalid`; the seat map must be a keyboard-operable ARIA grid with visible focus and ≥24×24 px targets; reduced motion respected. Frontend perf target: Lighthouse mobile Performance ≥90, Accessibility ≥95, LCP ≤2.5 s, CLS ≤0.1, initial route JS ≤250 KB gzipped. Stage 2 is producing `docs/ux/design-tokens.md` in parallel — this stage must not duplicate tokens. The stack is fixed: React (Vite), TypeScript, plain CSS preferred.

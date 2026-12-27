@@ -1,6 +1,6 @@
 # ADR-0001: Stack and repository layout
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 The human fixed the stack in the intake: React (Vite) SPA, Express REST API, SQLite database, TypeScript on both sides. The site is a Persian RTL campus event ticket booking system (spec 001) with three roles (Guest, Student, Admin), a seat-hold/checkout/payment flow, a simulated card gateway, and a hard requirement that the API contract is frozen before implementation (`api-contract-first` skill, AGENTS.md). Node v24.21 is installed on Windows 11; native module builds on Windows are a known source of setup friction. The MVP targets ~10k accounts, ~50 concurrent users, a few hundred seats per event, single-node deployment (hosting decision deferred to G6).

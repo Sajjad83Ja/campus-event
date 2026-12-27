@@ -1,6 +1,6 @@
 # ADR-0003: Session authentication, password hashing, CSRF, and rate limiting
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 Spec 001 requires (R1–R9, R42, R46, R47): email+password accounts with role `student` by default, an admin created only by seed script (R37), salted password hashes (Argon2id or bcrypt cost ≥ 12), an opaque session cookie (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production, ≥128 bits entropy, regenerated at login), server-side logout, idle (2 h) and absolute (12 h) expiry returning 401 `SESSION_EXPIRED`, CSRF protection on state-changing requests (Origin + token), email lockout after 5 failed logins in 15 minutes (429 even with the right password), IP rate limit 20/15 min on login+register, and deny-by-default authorization. The app is same-origin in dev (Vite proxy) and prod (Express static). Password hashing must install without native compile trouble on Windows.

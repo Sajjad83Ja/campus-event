@@ -1,6 +1,6 @@
 # ADR-0005: Jalali calendar, Persian digits, and RTL formatting
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 Spec 001 requires (R49–R51, R57, R50): every page `<html lang="fa" dir="rtl">` with all user-facing text Persian; every displayed number in Persian digits ۰–۹ with prices like «۱۲۰٬۰۰۰ تومان»; numeric inputs accept Persian and Latin digits and normalise them; every date/time displayed in the Jalali calendar in `Asia/Tehran` with Persian month names, e.g. «شنبه ۱۲ دی ۱۴۰۵ — ۱۹:۰۰», while storage and API stay ISO-8601 UTC; formatting verified via `Intl` `fa-IR-u-ca-persian` `resolvedOptions()` with `jalaali-js` as fallback; logical CSS properties instead of physical left/right. Research notes record the Intl ICU caveat (limited-ICU builds may silently fall back to Gregorian/Latin digits), the W3C `dir` guidance, and `dir="ltr"` for Latin-digit card inputs.

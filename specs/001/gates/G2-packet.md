@@ -41,4 +41,4 @@ Approve the UX/UI design direction («رویداد کالج», art direction «�
 Approve G2. Try the prototypes on your phone (`prototypes/index.html` → «دیدن جزئیات و انتخاب صندلی» → pick seats → gateway with the test cards), then approve the art direction and the frozen API contract.
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-27. UX art direction + frozen api/openapi.yaml + design.md approved.

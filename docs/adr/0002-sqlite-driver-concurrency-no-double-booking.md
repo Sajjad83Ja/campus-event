@@ -1,6 +1,6 @@
 # ADR-0002: SQLite driver, concurrency model, and no-double-booking
 
-Status: accepted (G2 approved 2026-12-27)
+Status: accepted at G2 (approved 2026-12-27)
 
 ## Context
 Spec 001 requires (R16, I1–I5) that a seat can have at most one active claim (`held` or `sold`) at any time, enforced by a database unique constraint, and that two racing hold requests produce exactly one 201 and one 409 `SEAT_UNAVAILABLE` with no partial holds. The database is SQLite (human-chosen stack). Node v24.21 is installed on Windows 11, where native modules (`better-sqlite3`, `sqlite3`) need prebuilt binaries or a compiler toolchain. Research notes flagged SQLite partial unique indexes, WAL behaviour under concurrency, and vendor seat-hold patterns as UNVERIFIED. Target load: ~50 concurrent users, up to 500 seats per event, ≥100 parallel double-claim attempts per seat in the concurrency test.
