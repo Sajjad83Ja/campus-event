@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Auth pages (/login, /register) — replicates the auth layout from
+   prototypes/auth.html + prototypes/assets/styles.css. Shared primitives
+   (.tabs/.tab, .field, .input, .password-wrap, .toggle-pw, .alert,
+   .error-summary, .btn, .link-btn, .back-link) come from B6 styles.
+   ========================================================================== */
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0;
+  align-items: stretch;
+  padding-block: var(--space-8) var(--space-16);
+}
+
+.auth-aside {
+  background: var(--lapis-deep);
+  color: var(--ink-on-dark);
+  border-start-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-lg);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  padding: var(--space-10) var(--space-8);
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-8);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-aside::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -96px;
+  inset-inline-start: -96px;
+  inline-size: 220px;
+  block-size: 220px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--saffron) 16%, transparent) 0 40%,
+    transparent 41%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-aside__cat {
+  margin-block-end: var(--space-4);
+}
+
+.auth-aside__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1.3;
+  color: var(--ink-on-dark);
+}
+
+.auth-aside__lede {
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--ink-on-dark) 82%, transparent);
+  margin-block-start: var(--space-3);
+}
+
+.auth-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  position: relative;
+  z-index: 1;
+}
+
+.auth-points li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  font-size: var(--fs-sm);
+}
+
+.auth-points .icon {
+  color: var(--saffron);
+  margin-block-start: 4px;
+  flex: none;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-10);
+  box-shadow: var(--shadow-2);
+}
+
+.auth-notice {
+  margin-block-end: var(--space-4);
+}
+
+/* Tabs are links here (they keep a valid ?next= target); the active one is aria-current. */
+.auth-card .tab {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.auth-card .tab[aria-current="page"] {
+  color: var(--lapis-deep);
+  border-block-end-color: var(--saffron);
+}
+
+.auth-form__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h1);
+  line-height: 1.35;
+  margin-block-end: var(--space-4);
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 420px;
+}
+
+.auth-form .btn--block {
+  margin-block-start: var(--space-1);
+}
+
+/* Session-probe skeleton: holds the form's footprint so the real form never flashes. */
+.auth-form--loading {
+  gap: var(--space-5);
+}
+
+.auth-skeleton__field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.auth-skeleton__input {
+  block-size: 44px;
+  inline-size: 100%;
+}
+
+.auth-skeleton__submit {
+  block-size: 48px;
+  inline-size: 100%;
+  margin-block-start: var(--space-1);
+}
+
+.auth-alt {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  margin-block-start: var(--space-2);
+}
+
+.auth-alt a {
+  color: var(--lapis);
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+}
+
+.auth-alert {
+  margin-block-end: var(--space-4);
+  max-inline-size: 420px;
+}
+
+.auth-alert:focus {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.auth-alert .alert__content p + p {
+  margin-block-start: var(--space-1);
+}
+
+.auth-alert .alert__content .btn {
+  margin-block-start: var(--space-2);
+}
+
+.auth-alert .alert__content a {
+  color: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+}
+
+.auth-card .error-summary {
+  margin-block-end: var(--space-4);
+  max-inline-size: 420px;
+}
+
+.auth-admin-note {
+  margin-block-start: var(--space-5);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+}
+
+.auth-admin-note a {
+  color: var(--lapis);
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-5) var(--space-12);
+  }
+
+  .auth-aside {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    padding: var(--space-6);
+    gap: var(--space-5);
+  }
+
+  .auth-aside__title {
+    font-size: 1.875rem;
+  }
+
+  .auth-card {
+    border-inline-start: 1px solid var(--border);
+    border-block-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-card {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .auth-aside {
+    padding: var(--space-4);
+  }
+
+  .auth-aside__title {
+    font-size: 1.375rem;
+  }
+
+  .auth-aside .auth-points,
+  .auth-aside .auth-aside__lede {
+    display: none;
+  }
+
+  .auth-aside::after {
+    display: none;
+  }
+}
