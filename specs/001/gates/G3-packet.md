@@ -27,4 +27,4 @@ Approve the task board `specs/001/tasks.md` (18 tasks: A=4 foundations, B=9 para
 Approve G3 as written. The plan keeps risk-tagged, single-owner tasks small enough for one agent turn, builds backend and frontend in parallel on disjoint files, and puts the concurrency/idempotency proofs (B2, B3) on the critical path before any UI depends on them.
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-27.
