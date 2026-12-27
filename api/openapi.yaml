@@ -1,0 +1,1817 @@
+openapi: 3.1.0
+info:
+  title: Campus Event API
+  version: 0.1.0
+  description: |
+    REST contract for the Persian RTL campus events ticket booking site (spec 001).
+    Frozen after G3 approval; changes require architect + coordinator gate and a version note here.
+    All timestamps are ISO-8601 UTC strings; Jalali display is a frontend concern.
+    Errors always use the envelope `{ "error": { "code", "message", "fields"? } }`.
+    State-changing authenticated requests (POST/PATCH/DELETE except register/login) require the
+    `X-CSRF-Token` header matching the `csrf` cookie and an `Origin` matching the site origin.
+    `x-authz` documents the authorization policy enforced server-side (deny by default).
+  x-contract-version: 0.1.0
+  x-frozen: false
+servers:
+  - url: http://localhost:3001
+    description: Local development API (Vite proxies /api here)
+  - url: /
+    description: Same-origin production (Express serves the built SPA)
+security:
+  - cookieAuth: []
+tags:
+  - name: auth
+    description: Registration, login, logout, current user
+  - name: events
+    description: Public event browsing
+  - name: holds
+    description: Temporary seat holds and checkout
+  - name: orders
+    description: Orders and simulated payment gateway
+  - name: tickets
+    description: My tickets
+  - name: admin
+    description: Admin event management and reservations (admin role only)
+  - name: system
+    description: Health and operational endpoints
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      tags: [system]
+      summary: Liveness and readiness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, time]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [guest, student, admin]
+        ownership: none
+
+  /api/auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a student account and start a session
+      security: []
+      description: |
+        Always creates role `student`. Unknown fields (e.g. role, isAdmin) are rejected with 400.
+        Email is trimmed and compared case-insensitively. Sets `sid` and `csrf` cookies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created, session cookie set
+          headers:
+            Set-Cookie:
+              description: 'sid=<opaque>; HttpOnly; SameSite=Lax; Path=/; Secure in production; csrf=<token>; SameSite=Lax; Path=/'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/EmailTaken'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [guest]
+        ownership: none
+
+  /api/auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in with email and password
+      security: []
+      description: |
+        On success creates a new session (new opaque token, no fixation), sets `sid` and `csrf` cookies.
+        Wrong email and wrong password return the identical 401 body. After 5 failed logins for an
+        email within 15 minutes, returns 429 even for the correct password. IP rate limit 20 per 15 min.
+        If already authenticated, returns 200 with the current user and issues no new session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Logged in
+          headers:
+            Set-Cookie:
+              description: New sid and csrf cookies
+              schema:
+                type: string
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [guest]
+        ownership: none
+
+  /api/auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out and delete the server-side session
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Session deleted, cookies cleared
+          headers:
+            Set-Cookie:
+              description: sid and csrf cookies cleared (Max-Age=0)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: self
+
+  /api/auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Current authenticated user
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: self
+
+  /api/events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List published, not-cancelled, not-ended events
+      security: []
+      description: |
+        Returns only published events with `end_at > now`, ordered by `start_at` ascending.
+        `q` matches title or venue case-insensitively. `from`/`to` accept Jalali `YYYY/MM/DD`
+        (Persian or Latin digits) or ISO `YYYY-MM-DD`, interpreted as Asia/Tehran day boundaries.
+        `availableSeats` excludes expired holds even before the sweep runs.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 120
+          description: Search term matched against title or venue
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Start date (Jalali YYYY/MM/DD or ISO YYYY-MM-DD), inclusive, Asia/Tehran
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+          description: End date (Jalali YYYY/MM/DD or ISO YYYY-MM-DD), inclusive, Asia/Tehran
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated event summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EventSummary'
+                  meta:
+                    $ref: '#/components/schemas/PaginatedMeta'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [guest, student, admin]
+        ownership: none
+
+  /api/events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Event detail with seat layout and statuses
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Event detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [guest, student, admin]
+        ownership: none
+
+  /api/holds:
+    post:
+      operationId: createHold
+      tags: [holds]
+      summary: Atomically hold 1..MAX_SEATS_PER_HOLD seats
+      description: |
+        All-or-nothing. In one BEGIN IMMEDIATE transaction: lazy-expire due holds, verify event is
+        published/not-cancelled/not-started, verify all seats belong to the event, enforce
+        HOLD_LIMIT active holds, conditionally claim seats, insert hold + hold_seats.
+        Any conflict returns 409 SEAT_UNAVAILABLE naming the conflicting seat(s) and holds nothing.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldCreateRequest'
+      responses:
+        '201':
+          description: Hold created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfFailed'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/SeatConflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: self
+
+  /api/holds/{id}:
+    get:
+      operationId: getHold
+      tags: [holds]
+      summary: Get a hold (owner or admin)
+      parameters:
+        - $ref: '#/components/parameters/HoldId'
+      responses:
+        '200':
+          description: Hold with seats and remaining time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/HoldNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+    delete:
+      operationId: releaseHold
+      tags: [holds]
+      summary: Release an active hold (idempotent)
+      description: |
+        Owner only. Sets the hold to `released` and its seats to `available` immediately.
+        Releasing an already terminal hold returns 200 with the current status.
+      parameters:
+        - $ref: '#/components/parameters/HoldId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Hold after release (current status)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/HoldNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/holds/{id}/checkout:
+    post:
+      operationId: checkoutHold
+      tags: [holds]
+      summary: Turn an active hold into a pending_payment order
+      description: |
+        Creates an order with total_toman = event.price_toman x seat count (snapshotted).
+        Seats stay held. Repeat checkout on the same hold returns the same order with 200.
+        Expired or released hold returns 409 HOLD_EXPIRED.
+      parameters:
+        - $ref: '#/components/parameters/HoldId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '200':
+          description: Existing order for this hold
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/HoldNotFound'
+        '409':
+          $ref: '#/components/responses/HoldExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List the caller's orders, newest first
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated orders owned by the caller
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  meta:
+                    $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: self
+
+  /api/orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order with seats and tickets (owner or admin)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/orders/{id}/payment-attempts:
+    post:
+      operationId: createPaymentAttempt
+      tags: [orders]
+      summary: Open the simulated gateway for an order (create a single-use attempt)
+      description: |
+        Validates card-like fields (16 digits after stripping spaces, future MM/YY expiry, 2-4 digit CVV2,
+        cardholder name 2-80). Decides the outcome from the documented test-card table and returns an
+        attempt bound to the order and server-side amount. PAN, expiry and CVV are never stored or logged;
+        only last4 and outcome. Timeout card creates an attempt with deadline_at = min(now +
+        PAYMENT_TIMEOUT_SECONDS, hold.expires_at); until then the order stays pending_payment.
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentAttemptCreateRequest'
+      responses:
+        '201':
+          description: Attempt created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentAttempt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/HoldExpiredOrNotPayable'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/orders/{id}/payment-confirm:
+    post:
+      operationId: confirmPayment
+      tags: [orders]
+      summary: Confirm the gateway result for an order (idempotent)
+      description: |
+        Requires an Idempotency-Key header (UUID v4). Processed in one atomic transaction.
+        Same key + same payload replays the stored response; same key + different payload -> 422
+        IDEMPOTENCY_KEY_REUSED. Amount is compared to the stored total_toman (422 AMOUNT_MISMATCH).
+        Success: order paid, hold converted, seats sold, tickets issued. Declined/timeout: order failed,
+        hold released, seats available. Expired hold: order expired, 409 HOLD_EXPIRED, no ticket.
+        Terminal order: new key on paid/refunded returns 200 current state; on failed/cancelled/expired
+        returns 409 ORDER_NOT_PAYABLE. Timeout-card attempt before deadline returns 200 pending_payment.
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmRequest'
+      responses:
+        '200':
+          description: Confirm outcome (paid, failed, pending_payment, or replay of a stored response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentConfirmResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/PaymentConflict'
+        '422':
+          $ref: '#/components/responses/PaymentUnprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/orders/{id}/payment-cancel:
+    post:
+      operationId: cancelPayment
+      tags: [orders]
+      summary: Cancel on the gateway page
+      description: |
+        Sets a pending_payment order to cancelled, cancels the current attempt, releases the hold and
+        frees the seats immediately. Idempotent when already cancelled (200).
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Order cancelled (or already cancelled)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentConfirmResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/OrderNotPayable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List the caller's tickets (paid and refunded)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated tickets owned by the caller
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ticket'
+                  meta:
+                    $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: self
+
+  /api/tickets/{id}:
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Get one ticket (owner or admin)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [student, admin]
+        ownership: owner-or-admin
+
+  /api/admin/events:
+    get:
+      operationId: adminListEvents
+      tags: [admin]
+      summary: List all events including drafts, with counts and simulated revenue
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, published, cancelled]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated admin event rows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminEventRow'
+                  meta:
+                    $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [admin]
+        ownership: any
+    post:
+      operationId: adminCreateEvent
+      tags: [admin]
+      summary: Create an event (draft or published) with a rows x seats layout
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreateRequest'
+      responses:
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEventRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [admin]
+        ownership: any
+
+  /api/admin/events/{id}:
+    patch:
+      operationId: adminUpdateEvent
+      tags: [admin]
+      summary: Edit a non-cancelled event
+      description: |
+        Allows changing title, description, venue, start_at, end_at, price_toman, status (draft/published)
+        and adding rows/seats. Rejects removing or relabelling a held/sold seat or shrinking below
+        held+sold with 409 SEAT_IN_USE. Existing orders keep their snapshotted total.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventUpdateRequest'
+      responses:
+        '200':
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEventRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/SeatInUseOrCancelled'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [admin]
+        ownership: any
+
+  /api/admin/events/{id}/cancel:
+    post:
+      operationId: adminCancelEvent
+      tags: [admin]
+      summary: Cancel an event (releases holds, cancels pending orders, simulated refunds)
+      description: |
+        One transaction: event -> cancelled; active holds -> released with seats available;
+        pending_payment orders -> cancelled; paid orders -> refunded (refund_amount = total,
+        refunded_at = now, simulated); tickets -> refunded. Sold seats stay sold. Idempotent.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Event cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEventRow'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrCsrf'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [admin]
+        ownership: any
+
+  /api/admin/reservations:
+    get:
+      operationId: adminListReservations
+      tags: [admin]
+      summary: Paginated read-only list of all orders (reservations)
+      parameters:
+        - name: eventId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending_payment, paid, failed, cancelled, expired, refunded]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated reservation rows with student name and email, seat labels, amount, status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReservationRow'
+                  meta:
+                    $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-authz:
+        roles: [admin]
+        ownership: any
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: Opaque 256-bit session token; HttpOnly; SameSite=Lax; Secure in production.
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Double-submit token equal to the `csrf` cookie; required on state-changing requests.
+      schema:
+        type: string
+        minLength: 16
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated UUID v4 (max 255 chars). Same key + same payload replays the stored response.
+      schema:
+        type: string
+        format: uuid
+        maxLength: 255
+    EventId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    HoldId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    OrderId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TicketId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  headers:
+    Retry-After:
+      description: Seconds until the caller may retry (present on 429).
+      schema:
+        type: integer
+        minimum: 0
+    Idempotency-Key:
+      description: Echo of the request Idempotency-Key on payment-confirm responses.
+      schema:
+        type: string
+    X-CSRF-Token:
+      description: Present on auth responses to expose the rotated CSRF token value (also set as cookie).
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Malformed JSON, unknown fields, or invalid Idempotency-Key header
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: VALIDATION_FAILED
+              message: اطلاعات ارسالی نامعتبر است.
+    ValidationError:
+      description: Schema validation failed with field-level Persian messages
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: VALIDATION_FAILED
+              message: اطلاعات ارسالی نامعتبر است.
+              fields:
+                - field: password
+                  message: رمز عبور باید حداقل ۸ نویسه و شامل حرف و رقم باشد.
+    InvalidCredentials:
+      description: Unknown email or wrong password (identical body for both)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INVALID_CREDENTIALS
+              message: ایمیل یا رمز عبور نادرست است.
+    Unauthenticated:
+      description: Missing, invalid or expired session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            unauthenticated:
+              value:
+                error:
+                  code: UNAUTHENTICATED
+                  message: برای ادامه باید وارد شوید.
+            sessionExpired:
+              value:
+                error:
+                  code: SESSION_EXPIRED
+                  message: نشست شما منقضی شده است؛ دوباره وارد شوید.
+    Forbidden:
+      description: Authenticated but not allowed (role or ownership)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: FORBIDDEN
+              message: دسترسی مجاز نیست.
+    ForbiddenOrCsrf:
+      description: Forbidden by role/ownership, or CSRF/Origin check failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            forbidden:
+              value:
+                error:
+                  code: FORBIDDEN
+                  message: دسترسی مجاز نیست.
+            csrf:
+              value:
+                error:
+                  code: CSRF_FAILED
+                  message: درخواست نامعتبر است.
+    CsrfFailed:
+      description: Origin or CSRF token check failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: CSRF_FAILED
+              message: درخواست نامعتبر است.
+    NotFound:
+      description: Resource does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: NOT_FOUND
+              message: موردی یافت نشد.
+    HoldNotFound:
+      description: Hold does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: HOLD_NOT_FOUND
+              message: رزرو یافت نشد.
+    SeatConflict:
+      description: One or more seats are not available, or the event is cancelled/started
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            seatUnavailable:
+              value:
+                error:
+                  code: SEAT_UNAVAILABLE
+                  message: صندلی انتخاب‌شده در دسترس نیست.
+                  details:
+                    conflicts: [A-2]
+            eventCancelled:
+              value:
+                error:
+                  code: EVENT_CANCELLED
+                  message: این رویداد لغو شده است.
+            eventStarted:
+              value:
+                error:
+                  code: EVENT_STARTED
+                  message: زمان این رویداد شروع شده است.
+    HoldExpired:
+      description: Hold is expired or not active
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: HOLD_EXPIRED
+              message: مهلت رزرو صندلی به پایان رسید.
+    HoldExpiredOrNotPayable:
+      description: Hold expired, or the order is not payable, or payment attempt already used
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            holdExpired:
+              value:
+                error:
+                  code: HOLD_EXPIRED
+                  message: مهلت رزرو صندلی به پایان رسید.
+            notPayable:
+              value:
+                error:
+                  code: ORDER_NOT_PAYABLE
+                  message: پرداخت این سفارش دیگر امکان‌پذیر نیست.
+            attemptUsed:
+              value:
+                error:
+                  code: PAYMENT_ATTEMPT_USED
+                  message: این تلاش پرداخت قبلاً استفاده شده است.
+    OrderNotPayable:
+      description: Order is not in a payable state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: ORDER_NOT_PAYABLE
+              message: پرداخت این سفارش دیگر امکان‌پذیر نیست.
+    PaymentConflict:
+      description: Payment cannot proceed (expired hold, terminal order, used attempt)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            holdExpired:
+              value:
+                error:
+                  code: HOLD_EXPIRED
+                  message: مهلت رزرو صندلی به پایان رسید.
+            notPayable:
+              value:
+                error:
+                  code: ORDER_NOT_PAYABLE
+                  message: پرداخت این سفارش دیگر امکان‌پذیر نیست.
+            attemptUsed:
+              value:
+                error:
+                  code: PAYMENT_ATTEMPT_USED
+                  message: این تلاش پرداخت قبلاً استفاده شده است.
+    PaymentUnprocessable:
+      description: Amount mismatch or idempotency key reused with a different payload
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            amountMismatch:
+              value:
+                error:
+                  code: AMOUNT_MISMATCH
+                  message: مبلغ پرداخت با مبلغ سفارش هم‌خوانی ندارد.
+            keyReused:
+              value:
+                error:
+                  code: IDEMPOTENCY_KEY_REUSED
+                  message: کلید درخواست تکراری با داده متفاوت است.
+    SeatInUseOrCancelled:
+      description: Edit would remove/relabel a held or sold seat, shrink below held+sold, or event is cancelled
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: SEAT_IN_USE
+              message: صندلی فروخته‌شده یا رزروشده قابل حذف نیست.
+    EmailTaken:
+      description: Email already registered (generic message)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: EMAIL_TAKEN
+              message: ثبت‌نام با این ایمیل امکان‌پذیر نیست.
+    RateLimited:
+      description: Too many requests (login/registration limits, or HOLD_LIMIT)
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            rateLimited:
+              value:
+                error:
+                  code: RATE_LIMITED
+                  message: تعداد تلاش‌ها زیاد است؛ کمی بعد دوباره امتحان کنید.
+            holdLimit:
+              value:
+                error:
+                  code: HOLD_LIMIT
+                  message: حداکثر تعداد رزرو هم‌زمان فعال است.
+    InternalError:
+      description: Unexpected server error (generic Persian message, no internals)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: خطای داخلی رخ داد؛ دوباره تلاش کنید.
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [student, admin]
+        createdAt:
+          type: string
+          format: date-time
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: At least one letter and one digit
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    EventSummary:
+      type: object
+      required: [id, title, venue, startAt, endAt, priceToman, totalSeats, availableSeats]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        venue:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        priceToman:
+          type: integer
+          minimum: 0
+        totalSeats:
+          type: integer
+          minimum: 1
+        availableSeats:
+          type: integer
+          minimum: 0
+    Seat:
+      type: object
+      required: [id, rowLabel, seatNumber, label, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        rowLabel:
+          type: string
+        seatNumber:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+          example: A-1
+        status:
+          type: string
+          enum: [available, held, sold]
+          description: held seats never expose holder identity
+    EventDetail:
+      type: object
+      required: [id, title, description, venue, startAt, endAt, priceToman, status, rows, seatsPerRow, seats]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        venue:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        priceToman:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [published]
+        rows:
+          type: integer
+        seatsPerRow:
+          type: integer
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+    HoldCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [eventId, seatIds]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        seatIds:
+          type: array
+          minItems: 1
+          maxItems: 6
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+    Hold:
+      type: object
+      required: [id, eventId, status, expiresAt, createdAt, seats]
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [active, converted, released, expired]
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        orderId:
+          type: [string, 'null']
+          format: uuid
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+    CheckoutResponse:
+      type: object
+      required: [order, deadlineAt]
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        deadlineAt:
+          type: string
+          format: date-time
+          description: Equals the hold's expires_at; the payment deadline
+    Order:
+      type: object
+      required: [id, eventId, eventTitle, holdId, status, totalToman, seatCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        eventTitle:
+          type: string
+        holdId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending_payment, paid, failed, cancelled, expired, refunded]
+        totalToman:
+          type: integer
+          minimum: 0
+        seatCount:
+          type: integer
+          minimum: 1
+          maximum: 6
+        failureReason:
+          type: [string, 'null']
+          enum: [declined, gateway_timeout, null]
+        refundAmount:
+          type: [integer, 'null']
+        refundedAt:
+          type: [string, 'null']
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: [string, 'null']
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+    Ticket:
+      type: object
+      required: [id, code, orderId, eventId, eventTitle, venue, startAt, rowLabel, seatNumber, seatLabel, priceToman, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 16
+          description: Unguessable ticket code (>= 64 bits entropy)
+        orderId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        eventTitle:
+          type: string
+        venue:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        rowLabel:
+          type: string
+        seatNumber:
+          type: integer
+        seatLabel:
+          type: string
+        priceToman:
+          type: integer
+        status:
+          type: string
+          enum: [valid, refunded]
+        refundAmount:
+          type: [integer, 'null']
+        createdAt:
+          type: string
+          format: date-time
+    PaymentAttemptCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [cardNumber, expiry, cvv2, cardholderName]
+      properties:
+        cardNumber:
+          type: string
+          pattern: '^[0-9 ]{16,19}$'
+          description: Test cards - success 4242 4242 4242 4242, declined 4000 0000 0000 0002, timeout 4000 0000 0000 9995, any other declined. Never stored.
+        expiry:
+          type: string
+          pattern: '^(0[1-9]|1[0-2])/[0-9]{2}$'
+          description: Future MM/YY. Never stored.
+        cvv2:
+          type: string
+          pattern: '^[0-9]{2,4}$'
+          description: Never stored.
+        cardholderName:
+          type: string
+          minLength: 2
+          maxLength: 80
+    PaymentAttempt:
+      type: object
+      required: [id, orderId, outcome, amountToman, last4, deadlineAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum: [pending, success, declined, timeout]
+          description: Decided by test-card table; pending for the timeout card until deadline
+        amountToman:
+          type: integer
+          description: Server-side amount from the order snapshot
+        last4:
+          type: string
+          pattern: '^[0-9]{4}$'
+        deadlineAt:
+          type: string
+          format: date-time
+    PaymentConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [attemptId, amountToman]
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        amountToman:
+          type: integer
+          minimum: 0
+          description: Compared to stored order total; never used to set the price
+    PaymentConfirmResponse:
+      type: object
+      required: [orderId, status]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending_payment, paid, failed, cancelled, expired, refunded]
+        failureReason:
+          type: [string, 'null']
+          enum: [declined, gateway_timeout, null]
+        refundAmount:
+          type: [integer, 'null']
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+    EventCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [title, description, venue, startAt, endAt, priceToman, status, rows, seatsPerRow]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 5000
+        venue:
+          type: string
+          minLength: 2
+          maxLength: 120
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        priceToman:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [draft, published]
+        rows:
+          type: integer
+          minimum: 1
+          maximum: 500
+        seatsPerRow:
+          type: integer
+          minimum: 1
+          maximum: 500
+          description: rows x seatsPerRow must be between 1 and 500
+    EventUpdateRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 5000
+        venue:
+          type: string
+          minLength: 2
+          maxLength: 120
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        priceToman:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [draft, published]
+        addRows:
+          type: integer
+          minimum: 0
+          maximum: 500
+          description: Append rows (cannot remove or relabel held/sold seats)
+    AdminEventRow:
+      type: object
+      required: [id, title, venue, startAt, endAt, priceToman, status, rows, seatsPerRow, totalSeats, heldSeats, soldSeats, availableSeats, simulatedRevenueToman, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        venue:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        priceToman:
+          type: integer
+        status:
+          type: string
+          enum: [draft, published, cancelled]
+        rows:
+          type: integer
+        seatsPerRow:
+          type: integer
+        totalSeats:
+          type: integer
+        heldSeats:
+          type: integer
+        soldSeats:
+          type: integer
+        availableSeats:
+          type: integer
+        simulatedRevenueToman:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReservationRow:
+      type: object
+      required: [orderId, eventId, eventTitle, studentName, studentEmail, seatLabels, totalToman, status, createdAt]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        eventTitle:
+          type: string
+        studentName:
+          type: string
+        studentEmail:
+          type: string
+        seatLabels:
+          type: array
+          items:
+            type: string
+        totalToman:
+          type: integer
+        status:
+          type: string
+          enum: [pending_payment, paid, failed, cancelled, expired, refunded]
+        refundAmount:
+          type: [integer, 'null']
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: [string, 'null']
+          format: date-time
+    PaginatedMeta:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    ErrorField:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+          description: Persian user-facing message
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_FAILED
+                - INVALID_CREDENTIALS
+                - EMAIL_TAKEN
+                - UNAUTHENTICATED
+                - SESSION_EXPIRED
+                - FORBIDDEN
+                - CSRF_FAILED
+                - NOT_FOUND
+                - RATE_LIMITED
+                - HOLD_LIMIT
+                - SEAT_UNAVAILABLE
+                - SEAT_NOT_IN_EVENT
+                - EVENT_CANCELLED
+                - EVENT_STARTED
+                - HOLD_EXPIRED
+                - HOLD_NOT_FOUND
+                - ORDER_NOT_PAYABLE
+                - AMOUNT_MISMATCH
+                - IDEMPOTENCY_KEY_REUSED
+                - PAYMENT_ATTEMPT_USED
+                - SEAT_IN_USE
+                - INTERNAL_ERROR
+            message:
+              type: string
+              description: Persian user-facing message
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorField'
+            details:
+              type: object
+              additionalProperties: true
+              description: Optional structured details (e.g. conflicts for SEAT_UNAVAILABLE)

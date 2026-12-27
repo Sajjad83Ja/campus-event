@@ -1,0 +1,26 @@
+# ADR-0005: Jalali calendar, Persian digits, and RTL formatting
+
+Status: accepted (G2 approved 2026-12-27)
+
+## Context
+Spec 001 requires (R49–R51, R57, R50): every page `<html lang="fa" dir="rtl">` with all user-facing text Persian; every displayed number in Persian digits ۰–۹ with prices like «۱۲۰٬۰۰۰ تومان»; numeric inputs accept Persian and Latin digits and normalise them; every date/time displayed in the Jalali calendar in `Asia/Tehran` with Persian month names, e.g. «شنبه ۱۲ دی ۱۴۰۵ — ۱۹:۰۰», while storage and API stay ISO-8601 UTC; formatting verified via `Intl` `fa-IR-u-ca-persian` `resolvedOptions()` with `jalaali-js` as fallback; logical CSS properties instead of physical left/right. Research notes record the Intl ICU caveat (limited-ICU builds may silently fall back to Gregorian/Latin digits), the W3C `dir` guidance, and `dir="ltr"` for Latin-digit card inputs.
+
+## Options considered
+1. **`Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran' })` with a runtime capability check + `jalaali-js` fallback** — no bundle cost on modern browsers, exact calendar via ICU; fallback covers engines without Persian calendar data.
+2. **`jalaali-js` only** — deterministic everywhere, but adds a dependency to the initial bundle and duplicates what the platform provides; also loses ICU's locale-aware month/weekday names unless hand-tabled.
+3. **Moment-jalaali / dayjs-jalalidate** — heavier, and the research notes already identified `jalaali-js` as the zero-dependency option.
+4. **Server-side Jalali strings in the API** — would couple storage/transport to display and break the ISO-8601 UTC rule; rejected.
+5. **`Intl` only, no fallback** — risks silently showing Gregorian dates on engines with limited ICU data; rejected by R51.
+
+## Decision
+- **Single formatting module `src/web/src/lib/format.ts`** (plus `jalali.ts`, `digits.ts`) is the only place that converts for display. API and DB always carry ISO-8601 UTC (`YYYY-MM-DDTHH:mm:ss.sssZ`); `Asia/Tehran` conversion happens at render time.
+- **Jalali conversion:** one-time capability probe — `new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran' }).resolvedOptions().calendar === 'persian'`. If true, use `Intl` with `{ calendar: 'persian', numberingSystem: 'arabext', timeZone: 'Asia/Tehran', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }` and format the combined date/time as `«شنبه ۱۲ دی ۱۴۰۵ — ۱۹:۰۰»` (em-dash separator, Persian digits). If false, dynamically import `jalaali-js` (`toJalaali`) and format with hand-maintained Persian month names (فروردین … اسفند) and weekday names (شنبه … جمعه), converting the UTC instant to Tehran wall time first (fixed +03:30; Iran has no DST since 2022). The probe result is cached for the session.
+- **Persian digits:** `toPersianDigits(s)` maps `0-9` → `۰-۹`; `formatToman(n)` groups thousands with U+066C (`٬`) and appends ` تومان`, e.g. `۱۲۰٬۰۰۰ تومان`. `normalizeDigits(s)` maps Persian (`۰-۹`) and Arabic-Indic (`٠-٩`) digits to Latin for inputs and query params; all numeric inputs display Persian digits and normalise on change; query strings sent to the API are Latin.
+- **Filters:** `from`/`to` accept Jalali `YYYY/MM/DD` (Persian or Latin digits) or ISO `YYYY-MM-DD`; the API converts Jalali to `Asia/Tehran` day boundaries (00:00:00.000+03:30 to 23:59:59.999+03:30) before comparing with `start_at`. The same conversion helpers are in `src/shared` so API and SPA agree; server-side conversion uses the same `Intl` probe + `jalaali-js` fallback in `src/api/lib/jalali.ts`.
+- **RTL and CSS:** `<html lang="fa" dir="rtl">` in `index.html`; all CSS uses logical properties (`margin-inline-start/end`, `padding-inline`, `inset-inline`, `text-align: start`, `border-start-start-radius`, grid placement) — no physical `left`/`right` in component CSS. Card number, expiry, and CVV inputs carry `dir="ltr"` locally (R24). Seat labels and ticket codes that mix Latin letters/digits are wrapped in `<bdi>` or `dir="ltr"` where order matters.
+- **Tests:** unit tests cover Nowruz boundary (1405-12-29 → 1406-01-01), leap year 1403 (Esfand has 30 days), a known Gregorian↔Jalali pair (2027-01-02T15:30:00Z → شنبه ۱۲ دی ۱۴۰۵, ۱۹:۰۰), digit normalisation, and the fallback path (force the probe to false and assert identical output via `jalaali-js`).
+
+## Consequences
+- Positive: correct Jalali dates with zero bundle cost on modern browsers; deterministic fallback; one module to test; API stays timezone-neutral ISO UTC; CSS logical properties make future LTR locales cheap.
+- Negative: two code paths for Jalali conversion must produce identical strings (tested); `Intl` output strings can vary slightly across engines (weekday/month names, spacing) — tests assert on our composed format using explicit Persian tables, and the `Intl` path is verified by the capability probe plus snapshot tests on Node/Chromium; `jalaali-js` is loaded lazily only when needed.
+- Notes: `Asia/Tehran` is fixed UTC+03:30 for the dates in scope; `Intl` with `timeZone: 'Asia/Tehran'` handles it. Research notes item "jalaali-js leap-year algorithm details" remains UNVERIFIED — covered by the leap-year unit tests in stage 5.
