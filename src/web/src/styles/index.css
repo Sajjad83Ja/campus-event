@@ -1,0 +1,9 @@
+/* ==========================================================================
+   رویداد کالج — global stylesheet entry (B6)
+   Imported once by src/web/src/main.tsx (B7):  import './styles/index.css';
+   Order matters: tokens -> base -> components.
+   ========================================================================== */
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   رویداد کالج — design tokens (B6)
+   Source of truth: docs/ux/design-tokens.md (verbatim :root blocks) and
+   docs/ux/tokens.json. No token values are invented here.
+   Fonts are self-hosted under /fonts (SIL OFL 1.1) so CSP default-src 'self' holds.
+   ========================================================================== */
+
+/* ---------- Fonts (self-hosted, SIL OFL 1.1) ---------- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-arabic.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Lalezar";
+  src: url("/fonts/Lalezar-arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Lalezar";
+  src: url("/fonts/Lalezar-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+/* ---------- Colour (light theme, primary) — verbatim from docs/ux/design-tokens.md §1 ---------- */
+:root {
+  /* surfaces */
+  --paper: #EEF1EC;
+  --surface: #FCFDFB;
+  --surface-sunk: #E4E8E3;
+
+  /* ink */
+  --ink: #161B26;
+  --ink-soft: #4C5463;
+  --ink-mute: #5F6878;
+  --ink-on-dark: #F5F7F4;
+
+  /* brand */
+  --lapis: #1B3A6B;
+  --lapis-deep: #12294C;
+  --lapis-soft: #DFE6F0;
+  --saffron: #F2B01E;
+  --saffron-soft: #FBEBC2;
+  --saffron-ink: #5C4000;
+
+  /* semantic */
+  --turquoise: #0E6F63;
+  --turquoise-soft: #D9EEE9;
+  --pomegranate: #B3261E;
+  --pomegranate-soft: #FBE5E2;
+  --held: #DDE2DC;
+
+  /* lines */
+  --border: #C9CFC8;
+  --border-strong: #7C877E;
+  --focus: #161B26;
+  --focus-halo: #F2B01E;
+}
+
+/* ---------- Typography — verbatim from docs/ux/design-tokens.md §2 ---------- */
+:root {
+  --font-display: "Lalezar", "Vazirmatn", "Tahoma", sans-serif;
+  --font-body: "Vazirmatn", "Tahoma", "Segoe UI", sans-serif;
+
+  --fs-display: clamp(2.25rem, 1.2rem + 3.2vw, 3.5rem);
+  --fs-h1: 2rem;
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.0625rem;
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+  --fs-price: 1.125rem;
+  --fs-date-day: 2rem;
+  --fs-countdown: 1.75rem;
+
+  --lh-tight: 1.25;
+  --lh-heading: 1.45;
+  --lh-body: 1.8;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+}
+
+/* ---------- Spacing, radii, shadows, z-index — verbatim from docs/ux/design-tokens.md §3 ---------- */
+:root {
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  --radius-xs: 2px;   /* badges, date chips */
+  --radius-sm: 6px;   /* inputs, buttons, seats */
+  --radius-md: 10px;  /* panels */
+  --radius-lg: 16px;  /* dialogs, ticket stub */
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 0 rgba(22, 27, 38, .06);
+  --shadow-2: 0 6px 20px -8px rgba(18, 41, 76, .22);
+  --shadow-3: 0 18px 44px -16px rgba(18, 41, 76, .32);
+
+  --z-base: 0; --z-sticky: 100; --z-header: 200; --z-dropdown: 300;
+  --z-overlay: 400; --z-dialog: 500; --z-toast: 600; --z-skip: 700;
+
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus), 0 0 0 6px var(--focus-halo);
+  --focus-ring-on-dark: 0 0 0 2px var(--lapis-deep), 0 0 0 4px var(--saffron), 0 0 0 6px var(--ink-on-dark);
+
+  --tap-min: 44px;      /* primary targets */
+  --tap-seat: 40px;     /* seat buttons; 32px at ≤ 480px, never below 24px */
+  --container: 1200px;
+  --header-h: 64px;
+  --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 240ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
