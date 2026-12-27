@@ -10,7 +10,7 @@
 
 | ID | Task | Owner | Group | Files | Depends | Risk | State |
 |---|---|---|---|---|---|---|---|
-| A1 | Workspace scaffold + shared contracts | api-engineer | A | package.json, tsconfig.base.json, .env.example, .gitignore, vitest.config.ts, scripts/check-traceability.mjs, src/shared/**, src/shared/tests/** | - | - | todo |
+| A1 | Workspace scaffold + shared contracts | api-engineer | A | package.json, tsconfig.base.json, .env.example, .gitignore, vitest.config.ts, scripts/check-traceability.mjs, src/shared/**, src/shared/tests/** | - | - | merged |
 | A2 | DB schema, connection, seed, invariant SQL | database-engineer | A | db/schema.sql, db/seed.ts, db/invariants.sql, src/api/db/connection.ts, src/api/db/schema.ts, src/api/db/invariants.ts, tests/integration/db/** | A1 | critical (pii, schema) | todo |
 | A3 | API skeleton: config, middleware chain, error envelope, health | api-engineer | A | src/api/app.ts, src/api/server.ts, src/api/config.ts, src/api/middleware/security-headers.ts, src/api/middleware/validate.ts, src/api/middleware/errors.ts, src/api/lib/**, tests/unit/api/lib.test.ts, tests/integration/api/health.test.ts | A1, A2 | - | todo |
 | A4 | Auth core: register, login, logout, me, sessions, CSRF, rate limits | auth-engineer | A | src/api/auth/**, src/api/authz/**, src/api/middleware/session.ts, src/api/middleware/csrf.ts, src/api/middleware/rate-limit.ts, src/api/modules/auth/**, tests/integration/auth/** | A2, A3 | critical (auth, pii) | todo |
