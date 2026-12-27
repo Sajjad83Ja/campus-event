@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "./**/*.ts",
+    "../shared/**/*.ts",
+    "../../tests/integration/**/*.ts",
+    "../../tests/unit/api/**/*.ts",
+    "../../db/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}
