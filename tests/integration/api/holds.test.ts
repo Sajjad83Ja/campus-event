@@ -1250,6 +1250,7 @@ describe('expiry sweep @R19', () => {
   it('@R19 runSweep runs expiry + purge together and is safe on an empty database', () => {
     const emptyCtx = createContext();
     expect(runSweep(emptyCtx.db, emptyCtx.cfg, NOW_MS)).toEqual({
+      timedOutOrders: 0,
       expiredHolds: 0,
       idempotencyKeys: 0,
       loginAttempts: 0,
@@ -1287,7 +1288,12 @@ describe('expiry sweep @R19', () => {
       '2029-12-30T00:00:00.000Z',
     );
 
-    expect(runSweep(db, cfg, NOW_MS)).toEqual({ expiredHolds: 1, idempotencyKeys: 1, loginAttempts: 1 });
+    expect(runSweep(db, cfg, NOW_MS)).toEqual({
+      timedOutOrders: 0,
+      expiredHolds: 1,
+      idempotencyKeys: 1,
+      loginAttempts: 1,
+    });
     expect(seatStatusInDb(db, dueSeat)).toBe('available');
     expect(db.get<{ status: string }>('SELECT status FROM holds WHERE id = ?', dueHold)?.status).toBe('expired');
     expect(db.get<{ status: string }>('SELECT status FROM orders WHERE id = ?', orderId)?.status).toBe('expired');
