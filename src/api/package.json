@@ -8,5 +8,8 @@
     "build": "tsc -p tsconfig.json --noEmit",
     "start": "tsx server.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3"
   }
 }
