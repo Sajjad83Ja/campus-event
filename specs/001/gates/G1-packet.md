@@ -35,4 +35,4 @@ Risks to note:
 Approve G1 with the six defaults as proposed. They are the simplest options that keep money, seat ownership and error paths testable.
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-27. Six defaults approved as proposed (Q1–Q6).
