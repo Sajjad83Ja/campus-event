@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رویدادهای پیشِ رو — رویداد کالج</title>
+  <meta name="description" content="بلیت همایش‌ها، کارگاه‌ها و جشنواره‌های دانشگاه؛ رویداد کالج.">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="رویداد کالج — صفحه اصلی">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="7" width="18" height="18" rx="2"/>
+          <rect x="7" y="7" width="18" height="18" rx="2" transform="rotate(45 16 16)"/>
+          <circle cx="16" cy="16" r="3.2" fill="#F2B01E" stroke="none"/>
+        </svg>
+        <span class="brand__name">رویداد کالج</span>
+      </a>
+      <nav class="site-nav" aria-label="ناوبری اصلی">
+        <a href="index.html" aria-current="page">رویدادها</a>
+        <a href="tickets.html">بلیت‌های من</a>
+      </nav>
+      <div class="header-user">
+        <a class="btn btn--ghost btn--sm" href="auth.html">ورود</a>
+        <a class="btn btn--primary btn--sm" href="auth.html?tab=register">ثبت‌نام</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <div class="page-head__row">
+          <div>
+            <h1 class="page-title">رویدادهای پیشِ رو</h1>
+            <p class="page-lede">همایش‌ها، کارگاه‌ها و جشنواره‌های این ترم دانشگاه را ببینید، صندلی شماره‌دار انتخاب کنید و بلیت بگیرید.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="discovery">
+        <!-- Filters (collapsible on mobile) -->
+        <details class="filter-panel" id="filter-panel" open aria-labelledby="filter-title">
+          <summary id="filter-title">
+            جستجو و فیلتر
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <form id="filter-form" role="search" aria-label="جستجوی رویدادها">
+            <div class="filter-group">
+              <label class="filter-group__label" for="q">جستجوی رویداد</label>
+              <input class="input" type="search" id="q" name="q" placeholder="مثلاً هوش مصنوعی یا تالار" autocomplete="off">
+            </div>
+            <div class="filter-group">
+              <label class="filter-group__label" for="date-range">بازه تاریخ</label>
+              <select class="select" id="date-range" name="date">
+                <option value="">همه تاریخ‌ها</option>
+                <option value="dey1">۱ تا ۱۵ دی ۱۴۰۵</option>
+                <option value="dey2">۱۶ تا ۳۰ دی ۱۴۰۵</option>
+                <option value="bahman">بهمن ۱۴۰۵</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-group__label" id="cat-label">دسته‌بندی</span>
+              <div class="chips" role="group" aria-labelledby="cat-label">
+                <label class="chip"><input type="checkbox" name="cat" value="همایش">همایش</label>
+                <label class="chip"><input type="checkbox" name="cat" value="کارگاه">کارگاه</label>
+                <label class="chip"><input type="checkbox" name="cat" value="مسابقه">مسابقه</label>
+                <label class="chip"><input type="checkbox" name="cat" value="نشست">نشست</label>
+              </div>
+              <p class="filter-note">بدون انتخاب دسته، همه رویدادها نمایش داده می‌شوند.</p>
+            </div>
+            <div class="filter-group">
+              <button type="button" class="btn btn--secondary btn--sm btn--block" data-clear>پاک کردن فیلترها</button>
+            </div>
+          </form>
+        </details>
+
+        <!-- Main column -->
+        <div>
+          <!-- Featured playbill (the one bold element) -->
+          <section aria-labelledby="featured-title">
+            <h2 id="featured-title" class="sr-only">رویداد ویژه</h2>
+            <article class="playbill">
+              <span class="playbill__cat">جشنواره · ویژه</span>
+              <div class="playbill__grid">
+                <div>
+                  <p class="playbill__title">جشنواره موسیقی دانشجویی</p>
+                  <p class="playbill__date">
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                    پنجشنبه ۲۴ دی ۱۴۰۵ — ۱۸:۳۰
+                  </p>
+                </div>
+                <dl class="playbill__meta">
+                  <div><dt>محل برگزاری</dt><dd>آمفی‌تئاتر دانشکده فنی</dd></div>
+                  <div><dt>اجرا</dt><dd>گروه‌های موسیقی دانشجویی</dd></div>
+                </dl>
+              </div>
+              <div class="playbill__foot">
+                <p class="playbill__left"><b>۴۲</b> صندلی آزاد از ۸۰ صندلی</p>
+                <p class="playbill__price"><small>هر صندلی</small>۹۰٬۰۰۰ تومان</p>
+                <a class="btn btn--secondary" href="event.html">دیدن جزئیات و انتخاب صندلی</a>
+              </div>
+            </article>
+          </section>
+
+          <div class="section-head">
+            <h2>برنامه رویدادها</h2>
+            <span class="section-head__count" id="result-count" aria-live="polite">۶ رویداد</span>
+          </div>
+
+          <div class="programme" role="list">
+            <div class="programme__row" role="listitem" data-title="همایش سالانه هوش مصنوعی" data-venue="تالار اجتماعات دانشگاه" data-cat="همایش" data-day="12" data-month="10">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۱۲</span>
+                  <span class="date-index__month">دی</span>
+                  <span class="date-index__weekday">شنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">همایش سالانه هوش مصنوعی</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">همایش</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>تالار اجتماعات دانشگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۹:۰۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">۱۲۰٬۰۰۰ تومان</span>
+                  <span class="programme__seats">۵۰ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+
+            <div class="programme__row" role="listitem" data-title="کارگاه طراحی رابط کاربری" data-venue="آمفی‌تئاتر دانشکده فنی" data-cat="کارگاه" data-day="17" data-month="10">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۱۷</span>
+                  <span class="date-index__month">دی</span>
+                  <span class="date-index__weekday">پنجشنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">کارگاه طراحی رابط کاربری</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">کارگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>آمفی‌تئاتر دانشکده فنی</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۶:۰۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">۸۰٬۰۰۰ تومان</span>
+                  <span class="programme__seats">۲۴ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+
+            <div class="programme__row" role="listitem" data-title="مسابقه برنامه‌نویسی کدکاپ" data-venue="سالن رایانه دانشکده مهندسی" data-cat="مسابقه" data-day="22" data-month="10">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۲۲</span>
+                  <span class="date-index__month">دی</span>
+                  <span class="date-index__weekday">سه‌شنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">مسابقه برنامه‌نویسی کدکاپ</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">مسابقه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>سالن رایانه دانشکده مهندسی</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۳:۰۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">رایگان</span>
+                  <span class="programme__seats">۱۸ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+
+            <div class="programme__row" role="listitem" data-title="نشست کتاب‌خوانی و شعر" data-venue="کتابخانه مرکزی دانشگاه" data-cat="نشست" data-day="1" data-month="11">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۱</span>
+                  <span class="date-index__month">بهمن</span>
+                  <span class="date-index__weekday">پنجشنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">نشست کتاب‌خوانی و شعر</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">نشست</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>کتابخانه مرکزی دانشگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۱:۰۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">رایگان</span>
+                  <span class="programme__seats">۳۰ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+
+            <div class="programme__row" role="listitem" data-title="کارگاه عکاسی با موبایل" data-venue="خانه فرهنگ دانشگاه" data-cat="کارگاه" data-day="8" data-month="11">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۸</span>
+                  <span class="date-index__month">بهمن</span>
+                  <span class="date-index__weekday">پنجشنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">کارگاه عکاسی با موبایل</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">کارگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>خانه فرهنگ دانشگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۷:۳۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">۵۰٬۰۰۰ تومان</span>
+                  <span class="programme__seats">۱۲ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+
+            <div class="programme__row" role="listitem" data-title="همایش کارآفرینی و استارتاپ" data-venue="تالار اجتماعات دانشگاه" data-cat="همایش" data-day="15" data-month="11">
+              <a class="programme__link" href="event.html">
+                <span class="date-index" aria-hidden="true">
+                  <span class="date-index__day">۱۵</span>
+                  <span class="date-index__month">بهمن</span>
+                  <span class="date-index__weekday">پنجشنبه</span>
+                </span>
+                <span class="programme__body">
+                  <span class="programme__title">همایش کارآفرینی و استارتاپ</span>
+                  <span class="programme__meta">
+                    <span class="badge badge--cat">همایش</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>تالار اجتماعات دانشگاه</span>
+                    <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>۱۵:۳۰</span>
+                  </span>
+                </span>
+                <span class="programme__side">
+                  <span class="programme__price">۱۰۰٬۰۰۰ تومان</span>
+                  <span class="programme__seats">۳۶ صندلی آزاد</span>
+                </span>
+                <svg class="icon programme__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="programme__empty" id="programme-empty" hidden>
+            <p><strong>رویدادی با این جستجو پیدا نشد.</strong></p>
+            <p>عبارت دیگری امتحان کنید یا فیلترها را پاک کنید تا همه رویدادها را ببینید.</p>
+            <button type="button" class="btn btn--secondary" data-clear-empty>پاک کردن فیلترها</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">رویداد کالج</p>
+          <p class="footer-lede">بلیت همایش‌ها، کارگاه‌ها و جشنواره‌های دانشگاه — با صندلی شماره‌دار و پرداخت شبیه‌سازی‌شده.</p>
+        </div>
+        <nav class="footer-col" aria-label="پیوندهای رویدادها">
+          <h2>رویدادها</h2>
+          <ul>
+            <li><a href="index.html">همه رویدادها</a></li>
+            <li><a href="event.html">همایش سالانه هوش مصنوعی</a></li>
+            <li><a href="event.html">کارگاه طراحی رابط کاربری</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="پیوندهای حساب">
+          <h2>حساب من</h2>
+          <ul>
+            <li><a href="auth.html">ورود و ثبت‌نام</a></li>
+            <li><a href="tickets.html">بلیت‌های من</a></li>
+            <li><a href="admin.html">پنل مدیریت</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-base">
+        <span>© ۱۴۰۵ رویداد کالج — ویژه دانشجویان دانشگاه</span>
+        <span>پرداخت در این نسخه شبیه‌سازی شده است.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

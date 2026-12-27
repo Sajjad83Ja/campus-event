@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بلیت‌های من — رویداد کالج</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="رویداد کالج — صفحه اصلی">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="7" width="18" height="18" rx="2"/>
+          <rect x="7" y="7" width="18" height="18" rx="2" transform="rotate(45 16 16)"/>
+          <circle cx="16" cy="16" r="3.2" fill="#F2B01E" stroke="none"/>
+        </svg>
+        <span class="brand__name">رویداد کالج</span>
+      </a>
+      <nav class="site-nav" aria-label="ناوبری اصلی">
+        <a href="index.html">رویدادها</a>
+        <a href="tickets.html" aria-current="page">بلیت‌های من</a>
+      </nav>
+      <div class="header-user">
+        <span class="user-chip">
+          <span class="user-chip__avatar" aria-hidden="true">س</span>
+          <span class="user-chip__name">سارا محمدی</span>
+        </span>
+        <a class="btn btn--ghost btn--sm" href="index.html">خروج</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <div class="page-head__row">
+          <div>
+            <h1 class="page-title">بلیت‌های من</h1>
+            <p class="page-lede">بلیت‌های پرداخت‌شده و بازپرداخت‌شده شما. کد بلیت را در ورودی رویداد نشان دهید.</p>
+          </div>
+          <a class="btn btn--secondary" href="index.html">دیدن رویدادهای پیشِ رو</a>
+        </div>
+      </div>
+
+      <div class="tickets-list">
+        <!-- Paid ticket -->
+        <article class="ticket" aria-labelledby="t1-title">
+          <div class="ticket__main">
+            <div style="display:flex; align-items:center; gap: var(--space-3); flex-wrap: wrap;">
+              <span class="badge badge--paid">پرداخت‌شده · معتبر</span>
+              <span class="badge badge--cat">همایش</span>
+            </div>
+            <h2 class="ticket__title" id="t1-title">همایش سالانه هوش مصنوعی</h2>
+            <div class="ticket__meta">
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>شنبه ۱۲ دی ۱۴۰۵ — ۱۹:۰۰</span>
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>تالار اجتماعات دانشگاه</span>
+            </div>
+            <p class="ticket__seat">صندلی: <b>ردیف ۳، صندلی ۴</b></p>
+            <p class="ticket__refund-note">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              شماره سفارش ۱۰۴۸ · پرداخت شبیه‌سازی‌شده با کارت ۴۲۴۲
+            </p>
+          </div>
+          <div class="ticket__stub">
+            <span class="ticket__stub-label">کد بلیت</span>
+            <span class="ticket__code">CE-7K2M-9QX4</span>
+            <span class="ticket__price">۱۲۰٬۰۰۰ تومان</span>
+          </div>
+        </article>
+
+        <!-- Second paid ticket, free event -->
+        <article class="ticket" aria-labelledby="t2-title">
+          <div class="ticket__main">
+            <div style="display:flex; align-items:center; gap: var(--space-3); flex-wrap: wrap;">
+              <span class="badge badge--paid">پرداخت‌شده · معتبر</span>
+              <span class="badge badge--cat">مسابقه</span>
+            </div>
+            <h2 class="ticket__title" id="t2-title">مسابقه برنامه‌نویسی کدکاپ</h2>
+            <div class="ticket__meta">
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>سه‌شنبه ۲۲ دی ۱۴۰۵ — ۱۳:۰۰</span>
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>سالن رایانه دانشکده مهندسی</span>
+            </div>
+            <p class="ticket__seat">صندلی: <b>ردیف ۱، صندلی ۹</b></p>
+            <p class="ticket__refund-note">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              شماره سفارش ۱۰۳۹ · رویداد رایگان
+            </p>
+          </div>
+          <div class="ticket__stub">
+            <span class="ticket__stub-label">کد بلیت</span>
+            <span class="ticket__code">CE-3H8T-5WPN</span>
+            <span class="ticket__price">رایگان</span>
+          </div>
+        </article>
+
+        <!-- Refunded ticket -->
+        <article class="ticket ticket--refunded" aria-labelledby="t3-title">
+          <div class="ticket__main">
+            <div style="display:flex; align-items:center; gap: var(--space-3); flex-wrap: wrap;">
+              <span class="badge badge--refunded">بازپرداخت‌شده (شبیه‌سازی)</span>
+              <span class="badge badge--cat">کارگاه</span>
+            </div>
+            <h2 class="ticket__title" id="t3-title">کارگاه طراحی رابط کاربری</h2>
+            <div class="ticket__meta">
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>پنجشنبه ۱۷ دی ۱۴۰۵ — ۱۶:۰۰</span>
+              <span><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>آمفی‌تئاتر دانشکده فنی</span>
+            </div>
+            <p class="ticket__seat">صندلی: <b>ردیف ۲، صندلی ۶</b></p>
+            <p class="ticket__refund-note">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              رویداد توسط برگزارکننده لغو شد. این بلیت دیگر معتبر نیست.
+            </p>
+          </div>
+          <div class="ticket__stub">
+            <span class="ticket__stub-label">بازپرداخت شبیه‌سازی‌شده</span>
+            <span class="ticket__code">CE-9D4R-2JXK</span>
+            <span class="ticket__price">۸۰٬۰۰۰ تومان</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container">
+      <div class="footer-base" style="border-block-start: 0;">
+        <span>© ۱۴۰۵ رویداد کالج — ویژه دانشجویان دانشگاه</span>
+        <span>پرداخت در این نسخه شبیه‌سازی شده است.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

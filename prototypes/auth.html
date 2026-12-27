@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورود و ثبت‌نام — رویداد کالج</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="رویداد کالج — صفحه اصلی">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="7" width="18" height="18" rx="2"/>
+          <rect x="7" y="7" width="18" height="18" rx="2" transform="rotate(45 16 16)"/>
+          <circle cx="16" cy="16" r="3.2" fill="#F2B01E" stroke="none"/>
+        </svg>
+        <span class="brand__name">رویداد کالج</span>
+      </a>
+      <nav class="site-nav" aria-label="ناوبری اصلی">
+        <a href="index.html">رویدادها</a>
+        <a href="tickets.html">بلیت‌های من</a>
+      </nav>
+      <div class="header-user">
+        <a class="auth-back" href="index.html">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          بازگشت به رویدادها
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="auth-layout">
+        <!-- Aside (brand field) -->
+        <aside class="auth-aside on-dark" aria-labelledby="aside-title">
+          <div>
+            <p class="playbill__cat" style="margin-block-end: var(--space-4);">حساب دانشجویی</p>
+            <h2 class="auth-aside__title" id="aside-title">صندلی‌ات را انتخاب کن، بقیه‌اش با ما.</h2>
+            <p class="auth-aside__lede">با حساب دانشجویی، صندلی‌ها را ۱۰ دقیقه نگه می‌داری، پرداخت را در درگاه شبیه‌سازی‌شده انجام می‌دهی و بلیت‌هایت را همیشه در یک جا داری.</p>
+          </div>
+          <ul class="auth-points">
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>صندلی شماره‌دار؛ هیچ‌وقت دو نفر یک صندلی نمی‌گیرند.</span>
+            </li>
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>بلیت‌هایت فقط برای خودت قابل مشاهده است.</span>
+            </li>
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>پرداخت آزمایشی است؛ هیچ مبلغ واقعی کم نمی‌شود.</span>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- Card -->
+        <section class="auth-card" aria-labelledby="auth-heading">
+          <div class="alert alert--warning" id="expired-notice" role="status" hidden style="margin-block-end: var(--space-4);">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>نشست شما منقضی شد؛ دوباره وارد شوید. بعد از ورود به همان صفحه برمی‌گردید.</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+            <button type="button" class="tab" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true" data-tab="login">ورود</button>
+            <button type="button" class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="false" data-tab="register">ثبت‌نام</button>
+          </div>
+
+          <h1 class="auth-form__title" id="auth-heading" style="margin-block-end: var(--space-4);">ورود به حساب</h1>
+
+          <!-- Login panel -->
+          <div id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-panel="login">
+            <div class="alert alert--error" id="login-generic-alert" role="alert" hidden style="margin-block-end: var(--space-4);">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span>ایمیل یا رمز عبور درست نیست. دوباره تلاش کنید. اگر رمز را فراموش کرده‌اید، از برگزارکننده رویداد کمک بگیرید.</span>
+            </div>
+            <div class="alert alert--error error-summary" id="login-summary" role="alert" tabindex="-1" hidden style="margin-block-end: var(--space-4);">
+              <strong></strong>
+              <ul></ul>
+            </div>
+            <form class="auth-form" id="login-form" novalidate>
+              <div class="field">
+                <label for="login-email">ایمیل</label>
+                <input class="input ltr-input" id="login-email" name="email" type="email" autocomplete="username" dir="ltr" placeholder="name@campus.ac.ir" aria-describedby="login-email-err">
+                <span class="field__error" id="login-email-err" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></span>
+              </div>
+              <div class="field">
+                <label for="login-password">رمز عبور</label>
+                <div class="password-wrap">
+                  <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" aria-describedby="login-password-err">
+                  <button type="button" class="toggle-pw" data-for="login-password" aria-label="نمایش رمز عبور" aria-pressed="false">
+                    <svg class="icon icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.3 6.3C3.7 8 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                  </button>
+                </div>
+                <span class="field__error" id="login-password-err" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></span>
+              </div>
+              <button type="submit" class="btn btn--primary btn--lg btn--block">ورود به حساب</button>
+              <p class="auth-alt">حساب ندارید؟ <button type="button" class="link-btn" onclick="document.getElementById('tab-register').click()">ثبت‌نام دانشجویی</button></p>
+            </form>
+          </div>
+
+          <!-- Register panel -->
+          <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-panel="register" hidden>
+            <div class="alert alert--error error-summary" id="register-summary" role="alert" tabindex="-1" hidden style="margin-block-end: var(--space-4);">
+              <strong></strong>
+              <ul></ul>
+            </div>
+            <form class="auth-form" id="register-form" novalidate>
+              <div class="field">
+                <label for="reg-name">نام و نام خانوادگی</label>
+                <input class="input" id="reg-name" name="name" type="text" autocomplete="name" placeholder="مثلاً سارا محمدی" aria-describedby="reg-name-err">
+                <span class="field__error" id="reg-name-err" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></span>
+              </div>
+              <div class="field">
+                <label for="reg-email">ایمیل دانشجویی</label>
+                <input class="input ltr-input" id="reg-email" name="email" type="email" autocomplete="email" dir="ltr" placeholder="name@campus.ac.ir" aria-describedby="reg-email-hint reg-email-err">
+                <span class="field__hint" id="reg-email-hint">با همین ایمیل وارد می‌شوید و بلیت‌ها به آن وصل می‌شوند.</span>
+                <span class="field__error" id="reg-email-err" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></span>
+              </div>
+              <div class="field">
+                <label for="reg-password">رمز عبور</label>
+                <div class="password-wrap">
+                  <input class="input" id="reg-password" name="password" type="password" autocomplete="new-password" aria-describedby="reg-password-hint reg-password-err">
+                  <button type="button" class="toggle-pw" data-for="reg-password" aria-label="نمایش رمز عبور" aria-pressed="false">
+                    <svg class="icon icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.3 6.3C3.7 8 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                  </button>
+                </div>
+                <span class="field__hint" id="reg-password-hint">حداقل ۸ نویسه، شامل حرف و رقم. می‌توانید از مدیر رمز عبور استفاده کنید.</span>
+                <span class="field__error" id="reg-password-err" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span></span></span>
+              </div>
+              <button type="submit" class="btn btn--primary btn--lg btn--block">ساخت حساب دانشجویی</button>
+              <p class="auth-alt">حساب دارید؟ <button type="button" class="link-btn" onclick="document.getElementById('tab-login').click()">ورود به حساب</button></p>
+            </form>
+          </div>
+
+          <p class="filter-note" style="margin-block-top: var(--space-4); margin-block-start: var(--space-4);">
+            مدیر رویداد؟ <a href="admin.html">ورود به پنل مدیریت</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container">
+      <div class="footer-base" style="border-block-start: 0;">
+        <span>© ۱۴۰۵ رویداد کالج — ویژه دانشجویان دانشگاه</span>
+        <span>پرداخت در این نسخه شبیه‌سازی شده است.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
