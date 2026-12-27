@@ -6,6 +6,7 @@ import type { Config } from '../../config';
 import { tx, type Db } from '../../db/connection';
 import { toIso } from '../../lib/time';
 import { purgeLoginAttempts } from '../../middleware/rate-limit';
+import { expireTimedOutAttemptsInTx } from '../payments/timeout';
 import { expireDueHoldsInTx } from './lazy';
 
 export interface PurgeCounts {
@@ -16,6 +17,8 @@ export interface PurgeCounts {
 }
 
 export interface SweepCounts extends PurgeCounts {
+  /** Timeout-card attempts past deadline failed (order -> failed/gateway_timeout, hold released). */
+  timedOutOrders: number;
   /** Active holds transitioned to `expired` (seats freed, pending orders expired). */
   expiredHolds: number;
 }
@@ -39,9 +42,15 @@ export function purgeExpired(db: Db, cfg: Config, now: number): PurgeCounts {
   return tx(db, () => purgeInTx(db, cfg, now));
 }
 
-/** Full sweep: due-hold expiry + retention purge in one transaction. Returns all counts. */
+/**
+ * Full sweep: timeout-card expiry + due-hold expiry + retention purge in one transaction.
+ * Timeout-card attempts run BEFORE lazy hold expiry, matching the read-path order in
+ * `modules/payments/timeout.ts` (a due timeout fails with `gateway_timeout` and releases its
+ * hold; the hold is then no longer active for `expireDueHoldsInTx`). Returns all counts.
+ */
 export function runSweep(db: Db, cfg: Config, now: number): SweepCounts {
   return tx(db, () => ({
+    timedOutOrders: expireTimedOutAttemptsInTx(db, now),
     expiredHolds: expireDueHoldsInTx(db, now),
     ...purgeInTx(db, cfg, now),
   }));
