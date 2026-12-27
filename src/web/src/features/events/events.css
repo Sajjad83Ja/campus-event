@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Discovery page (/) — layout for the filter rail + ruled programme list.
+   Reuses B6 vocabulary (.page-head, .ruled-list, .date-index, .section-head,
+   .state-view, .skeleton-row, .field, .input, .btn). Only layout classes that
+   the prototype owned (discovery, filter-panel, filter-group, pagination) are
+   defined here, scoped to the events feature.
+   ========================================================================== */
+
+.discovery {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+  padding-block-end: var(--space-16);
+}
+
+.discovery__main {
+  min-inline-size: 0;
+}
+
+/* Featured playbill (art direction §4): the one bold element above the ruled list. */
+.featured {
+  margin-block-end: var(--space-6);
+}
+
+.featured .playbill__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.featured .playbill__title-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.featured .playbill__title-link:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.filter-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  position: sticky;
+  inset-block-start: calc(var(--header-h) + var(--space-4));
+}
+
+.filter-panel > summary {
+  display: flex;
+  list-style: none;
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-h3);
+  min-block-size: var(--tap-min);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-panel > summary .icon {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.filter-panel[open] > summary .icon {
+  transform: rotate(180deg);
+}
+
+.filter-panel__form {
+  margin-block-start: var(--space-4);
+}
+
+.filter-group + .filter-group {
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border);
+}
+
+.filter-group__label {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  margin-block-end: var(--space-2);
+}
+
+.filter-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.filter-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.filter-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  margin-block-start: var(--space-3);
+}
+
+/* Date inputs use Latin digits/slashes inside an RTL page. */
+.filter-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seat-count cell when the API omits availableSeats (partial state). */
+.ruled-list__seats--unknown {
+  color: var(--ink-mute);
+}
+
+.ruled-list__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Pagination under the programme list */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+}
+
+.pagination__status {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle "refreshing" line while the next page / filter result loads. */
+.events-updating {
+  margin-block-start: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+}
+
+/* Filter form skeleton spacing */
+.events-skeleton__date {
+  block-size: 44px;
+}
+
+@media (max-width: 960px) {
+  .discovery {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 860px) {
+  .discovery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-panel {
+    position: static;
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 560px) {
+  .discovery {
+    padding-block-end: var(--space-12);
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+}

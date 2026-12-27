@@ -1,5 +1,6 @@
-// Browser entry point. No CSS import here: B6 owns src/web/src/styles/** and wires the
-// global stylesheet (the app renders without it until then).
+// Browser entry point. B6 owns src/web/src/styles/**; the global stylesheet is wired here (B7).
+import './styles/index.css';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
