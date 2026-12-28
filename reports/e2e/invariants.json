@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-28T06:33:50.356Z",
+  "source": "db/invariants.sql (I1–I5)",
+  "allClean": true,
+  "totalViolations": 0,
+  "databases": [
+    {
+      "profile": "default",
+      "database": "default.sqlite",
+      "clean": true,
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "profile": "short",
+      "database": "short.sqlite",
+      "clean": true,
+      "violationCount": 0,
+      "violations": []
+    }
+  ]
+}
