@@ -1,0 +1,807 @@
+/* ==========================================================================
+   Admin panel («دفتر برنامه‌ریزی») — lazy chunk styles
+   Imported only by the four lazy admin pages, so this file ships with the admin chunk.
+   Tokens only (var(--…), color-mix); logical properties for RTL; mobile-first overrides.
+   ========================================================================== */
+
+/* ---------- Page frame + section tabs ------------------------------------ */
+
+.admin-page {
+  padding-block-end: var(--space-16);
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block: var(--space-6) var(--space-2);
+  border-block-end: 2px solid var(--ink);
+}
+
+.admin-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-min);
+  padding-inline: var(--space-4);
+  margin-block-end: -2px;
+  border-block-end: 4px solid transparent;
+  color: var(--ink-soft);
+  font-weight: var(--fw-bold);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.admin-nav__link:hover {
+  color: var(--lapis-deep);
+  background: color-mix(in srgb, var(--lapis-soft) 55%, transparent);
+}
+
+.admin-nav__link[aria-current='page'] {
+  color: var(--lapis-deep);
+  border-block-end-color: var(--saffron);
+}
+
+.back-link-row {
+  margin-block-start: var(--space-2);
+}
+
+.admin-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-readonly-note {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-min);
+  margin: 0;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+/* ---------- Filter toolbar ------------------------------------------------ */
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  margin-block-end: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.admin-toolbar__filter {
+  flex: 0 1 15rem;
+  min-inline-size: 12rem;
+}
+
+.admin-toolbar__filter--wide {
+  flex-basis: 21rem;
+}
+
+.admin-toolbar__count {
+  margin: 0;
+  margin-inline-start: auto;
+  align-self: center;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Tables (desktop) ---------------------------------------------- */
+
+.admin-table-wrap {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.admin-table--events {
+  min-inline-size: 1000px;
+}
+
+.admin-table--reservations {
+  min-inline-size: 1080px;
+}
+
+.admin-table caption {
+  color: var(--ink);
+  padding-block-end: var(--space-2);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-4);
+}
+
+.admin-table thead th {
+  border-block-end: 2px solid var(--ink);
+  color: var(--ink-soft);
+  letter-spacing: 0;
+}
+
+.admin-table tbody th[scope='row'] {
+  background: transparent;
+  white-space: normal;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  vertical-align: middle;
+}
+
+.admin-table .cell-title,
+.admin-table .cell-sub {
+  display: block;
+}
+
+.admin-table .cell-title {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.admin-table .cell-sub {
+  margin-block-start: 2px;
+  line-height: 1.5;
+}
+
+.admin-table tbody tr:last-child th {
+  border-block-end: 0;
+}
+
+.admin-table__date {
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.admin-table__actions .row-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.admin-revenue {
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
+.admin-email {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.admin-event-title {
+  display: inline-block;
+  font-weight: var(--fw-medium);
+  color: var(--ink);
+}
+
+.admin-seat-labels {
+  display: inline-block;
+  line-height: 1.9;
+}
+
+.admin-amount-stack {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+
+.admin-amount {
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
+.admin-refund {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--lapis);
+  white-space: nowrap;
+}
+
+/* Seat counters: 4 mini stats inside one cell / card */
+.admin-seat-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.admin-seat-stats > div {
+  display: grid;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.admin-seat-stats dt {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.admin-seat-stats dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.admin-table .admin-seat-stats {
+  min-inline-size: 15rem;
+}
+
+.admin-updating {
+  margin-block-start: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Pagination ---------------------------------------------------- */
+
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.admin-pagination__status {
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Loading skeleton rows ----------------------------------------- */
+
+.admin-table-skeleton {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.admin-table-skeleton__row {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--border);
+}
+
+.admin-table-skeleton__row:last-child {
+  border-block-end: 0;
+}
+
+/* ---------- Forms --------------------------------------------------------- */
+
+.admin-form-card {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 68rem;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+
+.admin-form-sections {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.admin-fieldset {
+  min-inline-size: 0;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+}
+
+.admin-fieldset > legend {
+  padding-inline: var(--space-3);
+  color: var(--lapis-deep);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+}
+
+.admin-form-grid {
+  gap: var(--space-4) var(--space-5);
+}
+
+.admin-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-schedule-part {
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper);
+  border-color: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-schedule-part > legend {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  padding-inline: var(--space-2);
+}
+
+.admin-schedule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.admin-date-input,
+.admin-time-input {
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.admin-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.admin-fieldset--price,
+.admin-fieldset--status {
+  align-content: start;
+}
+
+.admin-status-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.admin-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-block-size: var(--tap-min);
+  padding: var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.admin-radio:hover {
+  border-color: var(--lapis);
+}
+
+.admin-radio:has(input:checked) {
+  background: var(--lapis-soft);
+  border-color: var(--lapis);
+  box-shadow: inset 0 0 0 1px var(--lapis);
+}
+
+.admin-radio input {
+  margin-block-start: 3px;
+  flex: none;
+}
+
+.admin-radio__text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.admin-radio__text strong {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.admin-radio__text small {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.admin-radio:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+/* Read-only status line shown instead of the radios on a cancelled event. */
+.admin-status-locked {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--paper);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-status-locked strong {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.admin-status-locked small {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.admin-form-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.8;
+}
+
+.admin-form-actions {
+  align-items: center;
+  margin-block-start: 0;
+}
+
+.admin-form-actions__note {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* ---------- Seat builder + live preview ----------------------------------- */
+
+.admin-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-seat-preview {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  background: var(--lapis-soft);
+  border-inline-start: 4px solid var(--lapis);
+  border-radius: var(--radius-sm);
+}
+
+.admin-seat-preview__label {
+  margin: 0;
+  color: var(--lapis-deep);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.admin-seat-preview__value {
+  margin: 0;
+  color: var(--lapis-deep);
+  font-size: var(--fs-price);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.admin-seat-preview__warn {
+  margin: 0;
+  color: var(--pomegranate);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.7;
+}
+
+.admin-seat-preview--warn {
+  background: var(--pomegranate-soft);
+  border-inline-start-color: var(--pomegranate);
+}
+
+.admin-seat-preview--warn .admin-seat-preview__label,
+.admin-seat-preview--warn .admin-seat-preview__value {
+  color: var(--pomegranate);
+}
+
+/* ---------- Edit: read-only layout card + add rows ------------------------ */
+
+.admin-layout-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--saffron);
+  border-radius: var(--radius-md);
+}
+
+.admin-layout-card__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+}
+
+.admin-layout-card__formula {
+  margin: 0;
+  color: var(--lapis-deep);
+  font-size: var(--fs-price);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-layout-card__revenue {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.admin-layout-card__revenue strong {
+  color: var(--ink);
+}
+
+.admin-add-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* ---------- Focusable alert wrapper + inline links ------------------------ */
+
+.admin-alert-focus {
+  border-radius: var(--radius-sm);
+}
+
+.admin-alert-focus:focus {
+  outline: none;
+}
+
+.admin-alert-focus:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.admin-alert-link {
+  margin-block-start: var(--space-3);
+}
+
+.admin-alert-focus .alert p {
+  margin: 0;
+}
+
+/* ---------- Cancel dialog ------------------------------------------------- */
+
+.cancel-dialog .dialog__body {
+  gap: var(--space-4);
+}
+
+.cancel-dialog__intro {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  line-height: 1.8;
+}
+
+.cancel-dialog__list {
+  margin: 0;
+}
+
+.cancel-dialog__warning {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--saffron-soft);
+  border-inline-start: 4px solid var(--saffron);
+  border-radius: var(--radius-sm);
+  color: var(--saffron-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.8;
+}
+
+/* ==========================================================================
+   Responsive — stacked cards on narrow screens
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .admin-toolbar {
+    padding: var(--space-4);
+  }
+
+  .admin-toolbar__filter,
+  .admin-toolbar__filter--wide {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  .admin-toolbar__count {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+
+  .admin-form-row,
+  .admin-schedule-grid,
+  .admin-add-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Tables become stacked cards; thead stays in the a11y tree, visually hidden.
+     Explicit ARIA roles (role=table/rowgroup/row/cell...) on the markup keep table semantics
+     when display changes to block/grid in WebKit. */
+  .admin-table-wrap {
+    overflow-x: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .admin-table.admin-table--stack {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .admin-table--stack caption {
+    padding: 0 0 var(--space-3);
+    font-size: var(--fs-body);
+  }
+
+  .admin-table--stack thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-table--stack tbody {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .admin-table--stack tbody tr {
+    display: grid;
+    gap: 0;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
+  }
+
+  .admin-table--stack tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .admin-table--stack tbody th,
+  .admin-table--stack tbody td {
+    display: grid;
+    grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-2) 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    text-align: start;
+    white-space: normal;
+  }
+
+  .admin-table--stack tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-soft);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    line-height: 2;
+  }
+
+  .admin-table--stack tbody th[scope='row'] {
+    display: block;
+    padding: 0 0 var(--space-3);
+    margin-block-end: var(--space-2);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .admin-table--stack tbody th[scope='row'] .cell-title {
+    font-size: var(--fs-h3);
+  }
+
+  .admin-table--stack tbody th[scope='row'] .admin-email {
+    text-align: start;
+    font-size: var(--fs-xs);
+  }
+
+  .admin-table--stack .admin-seat-stats {
+    min-inline-size: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .admin-table--stack .admin-amount-stack {
+    justify-items: start;
+  }
+
+  .admin-table--stack .row-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-table--stack .btn--sm {
+    min-block-size: var(--tap-min);
+  }
+
+  .admin-pagination .btn {
+    min-block-size: var(--tap-min);
+  }
+
+  .admin-form-card {
+    padding: var(--space-4);
+    gap: var(--space-5);
+  }
+
+  .admin-fieldset {
+    padding: var(--space-4);
+  }
+
+  .admin-form-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-status-options,
+  .admin-seat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-schedule-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-table-skeleton__row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-pagination {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-nav__link,
+  .admin-radio {
+    transition: none;
+  }
+}
