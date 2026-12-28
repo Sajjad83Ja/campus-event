@@ -1,0 +1,170 @@
+name: CI
+
+# Continuous integration for Campus Event.
+# Mirrors specs/001/test-strategy.md §8 and task C5.
+# No secrets are referenced anywhere in this workflow; every job runs with the
+# least-privilege GITHUB_TOKEN (contents: read) and needs no repository secrets.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: Verify (typecheck, tests, build, size, traceability, audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        # Includes the PRAGMA test (tests/integration/db/schema.test.ts) and the
+        # concurrency test with its invariant check (tests/integration/api/concurrency.test.ts).
+        run: npm test
+
+      - name: Build workspaces
+        run: npm run build
+
+      - name: Bundle size budget and dist secret scan
+        # `npm run build` already produced src/web/dist, so skip the redundant rebuild
+        # inside check-size.mjs; the budget check and dist secret scan still run and
+        # reports/perf/size.json is still written.
+        run: npm run size -- --skip-build
+
+      - name: Requirements traceability
+        run: npm run traceability
+
+      - name: Dependency audit (production deps, high/critical)
+        # Blocking: specs/001/test-strategy.md §8 requires 0 high/critical advisories in
+        # production dependencies at release. `--audit-level=high` exits non-zero only on
+        # high or critical findings. The advisory DB comes from the npm registry, so a
+        # newly published advisory can turn this step red by design.
+        run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: E2E (Playwright chromium)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright chromium with OS dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright chromium project
+        # globalSetup builds @campus-event/web and starts the two temp servers on
+        # localhost:4311/4312; globalTeardown runs DB invariants and writes
+        # reports/e2e/invariants.json. --add-reporter=html keeps the configured
+        # `line` + evidence reporters and adds an HTML report in playwright-report/
+        # (CI=true suppresses auto-opening it). E2E_SMOKE is intentionally not set:
+        # the firefox/webkit smoke projects stay opt-in and local.
+        run: npx playwright test --project=chromium --add-reporter=html
+
+      - name: Upload E2E evidence (run summary, axe, invariants)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-evidence
+          path: reports/e2e/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Playwright failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse mobile budgets (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build workspaces
+        run: npm run build
+
+      - name: Run Lighthouse mobile budgets
+        # Non-blocking for now: round-1 reports show register (CLS 0.1399 > 0.1) and
+        # event-detail (LCP 2948 ms > 2500 ms) over budget; home and login pass.
+        # Flip continue-on-error to false (hard gate) once all 4 routes pass.
+        # GitHub-hosted ubuntu-latest ships Google Chrome at /usr/bin/google-chrome.
+        # HEADLESS=1 is required because chrome-launcher only adds --headless when
+        # process.env.HEADLESS is set, and the runner has no display.
+        continue-on-error: true
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          HEADLESS: '1'
+        run: node scripts/perf/lighthouse.mjs --no-build
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: reports/perf/lighthouse/
+          if-no-files-found: warn
+          retention-days: 14
