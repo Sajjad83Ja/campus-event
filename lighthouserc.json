@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 1,
+      "url": [
+        "http://localhost:4173/",
+        "http://localhost:4173/login",
+        "http://localhost:4173/register",
+        "http://localhost:4173/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e"
+      ],
+      "startServerCommand": "node scripts/perf/serve-prod.mjs --port 4173",
+      "startServerReadyPattern": "PERF_SERVER_READY",
+      "startServerReadyTimeout": 90000,
+      "settings": {
+        "preset": "mobile",
+        "onlyCategories": ["performance", "accessibility", "best-practices", "seo"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "reports/perf/lighthouse/lhci"
+    }
+  }
+}
