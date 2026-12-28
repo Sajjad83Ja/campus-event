@@ -37,4 +37,4 @@ Security-engineer `sec-rereview` on the final tree (2026-12-28, local ~19:05–1
 **SIGN OFF WITH CONDITIONS** (security-engineer, `docs/security/security-review.md` §8): no Critical/High findings; no release block from security; all four Low findings from the original review fixed and retested; the CI items SEC-02 (Low), SEC-09 and SEC-10 (Info) fixed; remaining Info items accepted with operational notes. Condition 1 (final-tree runtime evidence green) is **MET**. Remaining conditions: (2) deployment notes applied when/if a deployment is ever approved; (3) the human security owner acknowledges the accepted Info items and residual risks; (4) the human security owner performs the G5 sign-off (this review is a writer's input, not self-approval).
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-28.

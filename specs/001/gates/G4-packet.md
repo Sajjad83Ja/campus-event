@@ -41,4 +41,4 @@ All on the final tree (build `assets/index-C_SSPj1Z.js` / `assets/index-7zm5p0nQ
 **ACCEPT WITH CONDITIONS** (test-engineer G4 view, `reports/test-matrix.md` §8). No further code or test fix is required from the verification results. Conditions: (a) human G4 walkthrough on the preview — open `/` and `/events/<id>` on desktop and a mid-range phone; (b) if Firefox/Safari support is claimed, run `E2E_SMOKE=1 npx playwright test` after installing those browsers; (c) complete the manual screen-reader smoke pass and adjudicate the 26 axe "incomplete" items if formal a11y sign-off is required; (d) optionally repeat the real-device CDP-throttled LCP check on the final build.
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-28.
