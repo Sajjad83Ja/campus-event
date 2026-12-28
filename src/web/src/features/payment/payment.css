@@ -1,0 +1,595 @@
+/* Payment feature styles (B8): simulated gateway surface (/payment/:orderId) + result page
+   (/payment/:orderId/result). Ported from the «کاشی و پوستر» prototype into the design tokens
+   with logical properties so the whole flow stays RTL-first.
+
+   Tokens only (styles/tokens.css); shared primitives (.alert, .field, .input, .btn, .badge,
+   .error-summary, .state-view) come from styles/components.css. */
+
+/* ==========================================================================
+   Gateway surface — reads as a distinct bank kiosk inside the site shell:
+   own top bar, deep-lapis header band carrying the server amount, paper body.
+   ========================================================================== */
+
+.gateway-surface {
+  background: var(--paper);
+  padding-block-end: var(--space-16);
+}
+
+.gateway-topbar {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+  padding-block: var(--space-3);
+}
+
+.gateway-topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.gateway-topbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.gateway-topbar__title .icon {
+  color: var(--turquoise);
+}
+
+.gateway-topbar__merchant {
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
+}
+
+.gateway-wrap {
+  padding-block: var(--space-8) 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+}
+
+.gateway-card {
+  inline-size: min(100%, 560px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+
+.gateway-head {
+  background: var(--lapis-deep);
+  color: var(--ink-on-dark);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  border-block-end: 3px solid var(--saffron);
+}
+
+.gateway-head__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.gateway-head__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-countdown);
+  line-height: 1.3;
+  color: var(--ink-on-dark);
+  margin: 0;
+}
+
+.gateway-head__label {
+  font-size: var(--fs-xs);
+  color: rgba(245, 247, 244, 0.78);
+  margin-block-start: var(--space-2);
+}
+
+.gateway-head__order {
+  font-size: var(--fs-sm);
+  margin-block-start: 2px;
+  overflow-wrap: anywhere;
+}
+
+.gateway-head__amount {
+  font-size: 1.75rem;
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+  color: var(--saffron);
+  white-space: nowrap;
+}
+
+.gateway-content {
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.gateway-content .alert {
+  font-size: var(--fs-xs);
+}
+
+/* Focusable gateway alert (role="alert" + tabIndex=-1) */
+.gateway-alert {
+  margin-block-end: 0;
+}
+
+.gateway-alert:focus {
+  outline: none;
+}
+
+.gateway-alert:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  box-shadow: 0 0 0 5px var(--focus-halo);
+}
+
+.gateway-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.gateway-footnote {
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  text-align: center;
+  max-inline-size: 34rem;
+}
+
+/* --------------------------------------------------------------------------
+   Per-attempt deadline (after `createPaymentAttempt`, shows attempt.deadlineAt)
+   -------------------------------------------------------------------------- */
+
+.gateway-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  flex-wrap: wrap;
+  background: var(--saffron-soft);
+  border: 1px solid var(--saffron);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+}
+
+.gateway-countdown__label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--saffron-ink);
+}
+
+.gateway-countdown .countdown {
+  font-size: var(--fs-h2);
+  color: var(--saffron-ink);
+}
+
+.gateway-countdown__note {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  color: var(--saffron-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Card form
+   -------------------------------------------------------------------------- */
+
+.card-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.card-form__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: stretch;
+  margin-block-start: var(--space-1);
+}
+
+.gateway-cancel-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  margin-block-start: calc(var(--space-2) * -1);
+}
+
+.gateway-sim-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+.gateway-sim-note .icon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  margin-block-start: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Test-card table (visible, LTR codes, one-tap fill buttons)
+   -------------------------------------------------------------------------- */
+
+.testcards {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
+}
+
+.testcards summary {
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  min-block-size: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.testcards summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--focus-halo);
+  border-radius: var(--radius-xs);
+}
+
+.testcards ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.testcards li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  flex-wrap: wrap;
+}
+
+.testcards code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
+  background: var(--surface-sunk);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.testcards__foot {
+  margin-block-start: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  line-height: 1.8;
+}
+
+.testcards__foot code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: var(--surface-sunk);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+}
+
+/* --------------------------------------------------------------------------
+   Polling state (timeout card confirmed before deadline; R26)
+   -------------------------------------------------------------------------- */
+
+.gateway-polling {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  background: var(--saffron-soft);
+  border: 1px solid var(--saffron);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  color: var(--saffron-ink);
+}
+
+.gateway-polling__spinner {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(92, 64, 0, 0.25);
+  border-block-start-color: var(--saffron-ink);
+  animation: gateway-spin 0.9s linear infinite;
+}
+
+.gateway-polling__title {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body);
+}
+
+.gateway-polling__text {
+  font-size: var(--fs-sm);
+  margin-block-start: var(--space-1);
+  line-height: 1.8;
+}
+
+@keyframes gateway-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateway-polling__spinner {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Loading skeletons
+   -------------------------------------------------------------------------- */
+
+.gateway-skeleton .checkout-placeholder {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ==========================================================================
+   Result page (/payment/:orderId/result)
+   ========================================================================== */
+
+.payment-result {
+  padding-block-end: var(--space-16);
+}
+
+.result {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding-block: var(--space-2);
+  max-inline-size: 46rem;
+}
+
+.result__icon {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-sunk);
+  color: var(--ink-soft);
+}
+
+.result__icon .icon {
+  inline-size: 28px;
+  block-size: 28px;
+  stroke-width: 2;
+}
+
+.result--success .result__icon,
+.result__icon--success {
+  background: var(--turquoise-soft);
+  color: var(--turquoise);
+}
+
+.result--declined .result__icon,
+.result--timeout .result__icon,
+.result__icon--declined,
+.result__icon--timeout {
+  background: var(--pomegranate-soft);
+  color: var(--pomegranate);
+}
+
+.result--cancelled .result__icon,
+.result__icon--cancelled {
+  background: var(--surface-sunk);
+  color: var(--ink-soft);
+}
+
+.result--expired .result__icon,
+.result--pending .result__icon,
+.result__icon--expired,
+.result__icon--pending {
+  background: var(--saffron-soft);
+  color: var(--saffron-ink);
+}
+
+.result--refunded .result__icon,
+.result__icon--refunded {
+  background: var(--lapis-soft);
+  color: var(--lapis);
+}
+
+.result__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.result__title:focus,
+.result__title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.result__text {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  max-inline-size: 32rem;
+  line-height: 1.9;
+}
+
+.result__badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.result__detail {
+  inline-size: 100%;
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  font-size: var(--fs-sm);
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.result__detail div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.result__detail dt {
+  color: var(--ink-soft);
+}
+
+.result__detail dd {
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.result__tickets {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.result__tickets-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
+.result__tickets-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.result__ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--turquoise);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+
+.result__ticket--invalid {
+  background: var(--surface-sunk);
+  border-inline-start-color: var(--ink-mute);
+}
+
+.result__ticket-seat {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
+.result__code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  font-size: 0.9375rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-sunk);
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  color: var(--ink);
+}
+
+.result__ticket-note {
+  font-size: var(--fs-xs);
+  color: var(--pomegranate);
+  font-weight: var(--fw-bold);
+}
+
+.result__refund-note {
+  font-size: var(--fs-sm);
+  color: var(--pomegranate);
+  background: var(--pomegranate-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.8;
+}
+
+.result__pending-note {
+  font-size: var(--fs-sm);
+  color: var(--saffron-ink);
+  background: var(--saffron-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.8;
+}
+
+.result__actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-2);
+}
+
+.result-skeleton > div {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 40rem;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .gateway-content {
+    padding: var(--space-5);
+  }
+
+  .gateway-head {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .gateway-head__amount {
+    font-size: 1.5rem;
+  }
+
+  .card-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .card-form__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .result__detail dd {
+    white-space: normal;
+  }
+}

@@ -1,0 +1,303 @@
+/* ==========================================================================
+   Checkout page (/checkout/:holdId) — hold review, countdown banner and
+   payment summary. B8 owns this file. Reuses B6 vocabulary (steps, panels,
+   countdown-banner, countdown, alert, sum-row, field/btn) and adds only the
+   layout classes the prototypes owned (checkout-layout, summary-card, …).
+   ========================================================================== */
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+  padding-block-end: var(--space-16);
+}
+
+.checkout-head {
+  padding-block-start: var(--space-6);
+}
+
+.checkout-head__back {
+  margin: 0;
+}
+
+.checkout-head .back-link {
+  min-block-size: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Focusable inline alerts (role="alert", tabIndex=-1) */
+.checkout-alert {
+  margin-block-end: var(--space-4);
+}
+
+.checkout-alert:focus {
+  outline: none;
+}
+
+.checkout-alert:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  box-shadow: 0 0 0 5px var(--saffron);
+}
+
+.checkout-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.checkout-alert--expired {
+  margin-block-end: var(--space-6);
+}
+
+.checkout-note--alert {
+  margin-block-start: var(--space-3);
+  color: var(--pomegranate);
+  font-weight: var(--fw-medium);
+}
+
+.checkout-main {
+  min-inline-size: 0;
+}
+
+.checkout-main .panel + .panel {
+  margin-block-start: var(--space-6);
+}
+
+/* Countdown banner inner copy (the banner itself lives in components.css). */
+.countdown-banner__copy {
+  min-inline-size: 0;
+}
+
+.countdown-banner__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--saffron-ink);
+}
+
+.countdown-banner__label .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.countdown-banner__sub {
+  margin-block-start: 2px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  color: var(--saffron-ink);
+}
+
+.countdown-banner:has(.countdown[data-urgency="expired"]) .countdown-banner__label,
+.countdown-banner:has(.countdown[data-urgency="expired"]) .countdown-banner__sub {
+  color: var(--pomegranate);
+}
+
+/* Held seats list */
+.summary-seats {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+}
+
+.summary-seats li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--fs-sm);
+}
+
+.summary-seats li span:last-child {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+.checkout-seats-count {
+  margin-block-start: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
+.checkout-facts {
+  display: grid;
+  gap: var(--space-2);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-sm);
+}
+
+.checkout-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.checkout-facts dt {
+  color: var(--ink-soft);
+}
+
+.checkout-facts dd {
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* «پیش از پرداخت بدانید» numbered list (content is a sequence). */
+.checkout-rules {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.checkout-rules li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.checkout-rules__num {
+  inline-size: 26px;
+  block-size: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--lapis);
+  background: var(--lapis-soft);
+}
+
+/* Sticky payment summary card */
+.summary-card {
+  position: sticky;
+  inset-block-start: calc(var(--header-h) + var(--space-4));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-2);
+}
+
+.summary-card h2 {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  margin-block-end: var(--space-3);
+}
+
+.summary-event {
+  padding-block-end: var(--space-4);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--border);
+}
+
+.summary-event__title {
+  font-size: 1.0625rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+.summary-event__meta {
+  margin-block-start: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.summary-event__placeholder {
+  color: var(--ink-mute);
+}
+
+.summary-card__alert {
+  margin-block-end: var(--space-4);
+}
+
+.summary-card__actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-5);
+}
+
+.summary-card__pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.summary-card__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+.summary-card__note .icon {
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 2px;
+}
+
+.summary-card__price-hint {
+  margin-block: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
+/* Loading skeleton layout */
+.checkout-skeleton {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checkout-skeleton__banner {
+  block-size: 84px;
+}
+
+.checkout-skeleton__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .checkout-layout,
+  .checkout-skeleton__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .checkout-layout {
+    padding-block-end: var(--space-12);
+  }
+
+  .summary-card {
+    padding: var(--space-4);
+  }
+}
