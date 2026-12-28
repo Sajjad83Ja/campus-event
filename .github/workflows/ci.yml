@@ -24,15 +24,15 @@ defaults:
 
 jobs:
   verify:
-    name: Verify (typecheck, tests, build, size, traceability, audit)
+    name: Verify (typecheck, tests, build, size, check-size tests, traceability)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '24'
           cache: npm
@@ -58,14 +58,38 @@ jobs:
         # reports/perf/size.json is still written.
         run: npm run size -- --skip-build
 
+      - name: Size budget helper unit tests (node:test)
+        # SEC-10: scripts/perf/check-size.test.mjs uses node:test (not Vitest), so it is
+        # not picked up by `npm test`; run it explicitly after the size budget step.
+        run: node --test scripts/perf/check-size.test.mjs
+
       - name: Requirements traceability
         run: npm run traceability
+
+  audit:
+    name: Audit (production dependencies, high/critical)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Dependency audit (production deps, high/critical)
         # Blocking: specs/001/test-strategy.md §8 requires 0 high/critical advisories in
         # production dependencies at release. `--audit-level=high` exits non-zero only on
         # high or critical findings. The advisory DB comes from the npm registry, so a
-        # newly published advisory can turn this step red by design.
+        # newly published advisory can turn this step red by design. SEC-09: kept in its
+        # own job instead of `verify` so an advisory failure no longer skips the e2e job.
         run: npm audit --omit=dev --audit-level=high
 
   e2e:
@@ -75,10 +99,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '24'
           cache: npm
@@ -101,7 +125,7 @@ jobs:
 
       - name: Upload E2E evidence (run summary, axe, invariants)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: e2e-evidence
           path: reports/e2e/
@@ -110,7 +134,7 @@ jobs:
 
       - name: Upload Playwright HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: playwright-report
           path: playwright-report/
@@ -119,7 +143,7 @@ jobs:
 
       - name: Upload Playwright failure artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: playwright-test-results
           path: test-results/
@@ -132,10 +156,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '24'
           cache: npm
@@ -162,7 +186,7 @@ jobs:
 
       - name: Upload Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: lighthouse-reports
           path: reports/perf/lighthouse/

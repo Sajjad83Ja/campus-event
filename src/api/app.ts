@@ -8,7 +8,7 @@
 // clock are in scope. Payment endpoints live under `/orders` (there is no separate `/payments`
 // router). Tests can still bypass createApp and pass their own router through
 // `buildBaseChain(cfg, { mount })`.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import {
   constants as zlibConstants,
@@ -18,12 +18,12 @@ import {
   type Gzip,
 } from 'node:zlib';
 import express, { Router, type Express, type RequestHandler, type Response } from 'express';
-import { JSON_BODY_LIMIT_BYTES } from '@shared/constants';
+import { isUuidV4, JSON_BODY_LIMIT_BYTES } from '@shared/constants';
 import type { Config } from './config';
 import { openDatabase, REPO_ROOT, resolveDatabasePath, type Db } from './db/connection';
 import { applySchema } from './db/schema';
 import { newId } from './lib/ids';
-import { nowIso, systemClock, type Clock } from './lib/time';
+import { nowIso, systemClock, toIso, type Clock } from './lib/time';
 import { logger as defaultLogger, type Logger } from './lib/logger';
 import { createCsrfMiddleware } from './middleware/csrf';
 import { createRateLimitMiddleware } from './middleware/rate-limit';
@@ -32,6 +32,8 @@ import { createSessionMiddleware } from './middleware/session';
 import { errorHandler, notFoundHandler } from './middleware/errors';
 import { createAuthRouter } from './modules/auth/routes';
 import { createEventsRouter } from './modules/events/routes';
+import { getEventDetail, type EventDetail } from './modules/events/service';
+import { withLazyExpiry } from './modules/expiry/lazy';
 import { createHoldsRouter } from './modules/holds/routes';
 import { createOrdersRouter } from './modules/orders/routes';
 import { createTicketsRouter } from './modules/tickets/routes';
@@ -51,7 +53,16 @@ export interface BaseChainOptions {
   mount?: (api: Router) => void;
   logger?: Logger;
   /** Serve a built SPA from this directory for non-`/api` GET/HEAD (off when omitted). */
-  spa?: { distDir: string } | null;
+  spa?: SpaOptions | null;
+}
+
+export interface SpaOptions {
+  distDir: string;
+  /**
+   * Public event detail for `id` (same data as `GET /api/events/:id`), inlined into the
+   * `/events/<uuid>` HTML as a non-executable `#event-preload` JSON block. Omitted -> no injection.
+   */
+  loadEventDetail?: (id: string) => EventDetail | null;
 }
 
 export interface AppOptions extends BaseChainOptions {
@@ -160,14 +171,23 @@ function createCompressionMiddleware(): RequestHandler {
     const decide = (chunkSize: number | undefined, isFinal: boolean): boolean => {
       if (res.headersSent) return false;
       const status = res.statusCode;
-      if (status < 200 || status === 204 || status === 206 || status === 304) return false;
+      // 304 has no body and the sender strips Content-Type, so the MIME type is unknown here:
+      // advertise the negotiation unconditionally for caches (SEC-01).
+      if (status === 304) {
+        res.vary('Accept-Encoding');
+        return false;
+      }
+      if (status < 200 || status === 204) return false;
       const mime = baseMimeType(res.getHeader('content-type'));
       if (!COMPRESSIBLE_MIME_TYPES.has(mime)) return false;
+      // Compressible resources always advertise the negotiation, even when this response stays
+      // identity (small body, HEAD, Range/206, pre-encoded, no-transform) — SEC-01.
+      res.vary('Accept-Encoding');
+      if (status === 206) return false;
       if (res.getHeader('content-encoding') !== undefined) return false;
       if (req.headers.range !== undefined) return false;
       const cacheControl = res.getHeader('cache-control');
       if (typeof cacheControl === 'string' && /no-transform/i.test(cacheControl)) return false;
-      res.vary('Accept-Encoding');
       if (encoding === null || req.method === 'HEAD') return false;
       const declared = res.getHeader('content-length');
       if (declared !== undefined) {
@@ -310,7 +330,48 @@ apiRouter.get('/health', (_req, res) => {
  * router (including its 404 page). Unknown `/api/*` and non-GET non-`/api` fall through to the
  * JSON 404 envelope. Missing dist/index is not an error: it simply falls through to 404.
  */
-function mountSpa(app: Express, distDir: string): void {
+const EVENT_PRELOAD_PATH = /^\/events\/([^/]+)\/?$/i;
+
+/** Decoded `<id>` segment of `/events/<id>` when it is a UUID v4 (same rule as `idParamSchema`). */
+function eventPreloadId(rawPath: string): string | null {
+  const raw = EVENT_PRELOAD_PATH.exec(rawPath)?.[1];
+  if (raw === undefined) return null;
+  let id: string;
+  try {
+    id = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  return isUuidV4(id) ? id : null;
+}
+
+function escapeHtmlAttribute(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Inserts the `#event-preload` data block before the first module script, else before `</head>`,
+ * else appends it. `<`, `>`, `&`, U+2028 and U+2029 are `\uXXXX`-escaped inside the JSON so the
+ * payload cannot close the script element; JSON.parse yields the original values.
+ */
+function injectEventPreload(html: string, id: string, detail: EventDetail): string {
+  const json = JSON.stringify(detail).replace(
+    /[<>&\u2028\u2029]/g,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+  const block = `<script type="application/json" id="event-preload" data-event-id="${escapeHtmlAttribute(id)}">${json}</script>`;
+  const at =
+    /<script[^>]*\btype=["']module["']/i.exec(html)?.index ?? /<\/head>/i.exec(html)?.index;
+  if (at === undefined) return html + block;
+  return html.slice(0, at) + block + html.slice(at);
+}
+
+function mountSpa(app: Express, spa: SpaOptions): void {
+  const { distDir, loadEventDetail } = spa;
   const root = resolve(distDir);
   const indexHtml = resolve(root, 'index.html');
   const assetsSegment = `${sep}assets${sep}`;
@@ -352,6 +413,22 @@ function mountSpa(app: Express, distDir: string): void {
         return;
       }
       res.setHeader('Cache-Control', 'no-cache');
+      const id = loadEventDetail === undefined ? null : eventPreloadId(req.path);
+      if (id !== null && loadEventDetail !== undefined) {
+        let html: string | null = null;
+        try {
+          const detail = loadEventDetail(id);
+          if (detail !== null) html = injectEventPreload(readFileSync(indexHtml, 'utf8'), id, detail);
+        } catch {
+          // Preload is an optimisation only: any failure falls back to the plain SPA shell.
+        }
+        if (html !== null) {
+          // res.send (not sendFile) computes a weak ETag on the injected body, keeps 304/HEAD
+          // working and flows through the compression middleware like the sendFile path.
+          res.type('html').send(html);
+          return;
+        }
+      }
       res.sendFile(indexHtml, { cacheControl: false }, (sendError) => {
         if (sendError) {
           if (res.headersSent) next(sendError);
@@ -384,7 +461,7 @@ export function buildBaseChain(cfg: Config, options: BaseChainOptions = {}): Exp
   options.mount?.(api);
   app.use('/api', api);
 
-  if (options.spa) mountSpa(app, options.spa.distDir);
+  if (options.spa) mountSpa(app, options.spa);
 
   app.use(notFoundHandler);
   app.use(errorHandler(options.logger ?? defaultLogger));
@@ -442,15 +519,22 @@ export function createApp(cfg: Config, options: AppOptions = {}): Express {
   const db = dbOverride ?? getAppDb(cfg.databasePath);
   applySchema(db);
   const now = nowOverride ?? systemClock;
-  const spaConfig =
+  // Same lookup path as the public `GET /api/events/:id` route (lazy expiry + detail), on the app clock.
+  const loadEventDetail = (id: string): EventDetail | null => {
+    const nowIso = toIso(now());
+    return withLazyExpiry(db, nowIso, () => getEventDetail(db, id));
+  };
+  const spaConfig: SpaOptions | null =
     webDistDir === null
       ? null
       : webDistDir !== undefined
-        ? { distDir: webDistDir }
+        ? { distDir: webDistDir, loadEventDetail }
         : spa !== undefined
-          ? spa
+          ? spa === null
+            ? null
+            : { loadEventDetail, ...spa }
           : cfg.isProduction
-            ? { distDir: DEFAULT_WEB_DIST_DIR }
+            ? { distDir: DEFAULT_WEB_DIST_DIR, loadEventDetail }
             : null;
 
   return buildBaseChain(cfg, {

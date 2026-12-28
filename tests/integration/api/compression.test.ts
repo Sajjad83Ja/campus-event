@@ -327,11 +327,14 @@ describe('response compression (gzip / brotli) @R48 @R45', () => {
       expect(png.status).toBe(200);
       expect(png.headers['content-encoding']).toBeUndefined();
       expect(png.headers['content-type']).toMatch(/^image\/png/);
+      expect(png.headers.vary).toBeUndefined(); // non-compressible types are not negotiated
       expect(png.body.equals(BINARY_PNG)).toBe(true);
 
       const preEncoded = await rawRequest(port, '/api/pre-encoded', { headers: gzip });
       expect(preEncoded.status).toBe(200);
       expect(preEncoded.headers['content-encoding']).toBe('identity');
+      // Compressible JSON still advertises the negotiation even when pre-encoded by the route.
+      expect(varyIncludesAcceptEncoding(preEncoded.headers)).toBe(true);
       const raw = preEncoded.body.toString('utf8');
       expect(raw.includes('رویداد شماره 0')).toBe(true);
       expect(JSON.parse(raw)).toEqual({ items: BIG_JSON_ITEMS });
@@ -362,6 +365,7 @@ describe('response compression (gzip / brotli) @R48 @R45', () => {
       });
       expect(range.status).toBe(206);
       expect(range.headers['content-encoding']).toBeUndefined();
+      expect(varyIncludesAcceptEncoding(range.headers)).toBe(true);
       expect(range.body.byteLength).toBe(100);
       expect(range.body.toString('utf8')).toBe(Buffer.from(BIG_JS).subarray(0, 100).toString('utf8'));
     });
@@ -384,6 +388,8 @@ describe('response compression (gzip / brotli) @R48 @R45', () => {
         expect(notModified.body.byteLength, path).toBe(0);
         expect(notModified.headers['content-encoding'], path).toBeUndefined();
         expect(notModified.headers.etag, path).toBe(etag);
+        // SEC-01: a 304 still advertises the encoding negotiation to caches.
+        expect(varyIncludesAcceptEncoding(notModified.headers), path).toBe(true);
 
         // The same ETag negotiates an identity representation too (304 stays consistent).
         const identityNotModified = await rawRequest(port, path, {
@@ -391,6 +397,7 @@ describe('response compression (gzip / brotli) @R48 @R45', () => {
         });
         expect(identityNotModified.status, path).toBe(304);
         expect(identityNotModified.body.byteLength, path).toBe(0);
+        expect(varyIncludesAcceptEncoding(identityNotModified.headers), path).toBe(true);
 
         const again = await rawRequest(port, path, { headers: { 'accept-encoding': 'br' } });
         expect(again.status, path).toBe(200);

@@ -144,6 +144,7 @@ Boundaries (B):
 | CSRF token readable by JS (by design, double-submit) | XSS would already defeat it; CSP + React escaping reduce XSS | Keep |
 | Logs redaction is deny-list based | New fields could be logged accidentally | Code review + log grep test in stage 6 |
 | SQLite single writer under heavy load | Target ~50 concurrent users; synchronous design | Measure in concurrency test |
+| Inline event preload JSON in `/events/<uuid>` HTML (`#event-preload`) | Public published-event data only (same fields as `GET /api/events/:id`, no user/session data); `<`, `>`, `&`, U+2028/9 escaped in the JSON, `data-event-id` attribute-escaped and UUID-validated; non-executable `application/json` block under the unchanged strict CSP; client parses with `JSON.parse` and validates id/title/seats structurally | Keep escaping and CSP unchanged; see docs/security/security-review.md §9 |
 
 ## 6. Stage 6 verification list
 

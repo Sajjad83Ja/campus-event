@@ -53,6 +53,8 @@ describe('logger redaction @R47', () => {
         cookie: 'sid=abc',
         csrfToken: 'csrf-secret',
         cardholderName: 'سارا محمدی',
+        card_holder: 'Sara Holder',
+        cardholder_name: 'Sara Holder Two',
         safe: 'visible',
       },
     });
@@ -67,12 +69,31 @@ describe('logger redaction @R47', () => {
       expect(entry.json[key], key).toBe(REDACTED);
     }
     const nested = entry.json.nested as Record<string, unknown>;
-    for (const key of ['cardNumber', 'pan', 'expiry', 'cvv2', 'authorization', 'cookie', 'csrfToken']) {
+    for (const key of [
+      'cardNumber',
+      'pan',
+      'expiry',
+      'cvv2',
+      'authorization',
+      'cookie',
+      'csrfToken',
+      'cardholderName',
+      'card_holder',
+      'cardholder_name',
+    ]) {
       expect(nested[key], key).toBe(REDACTED);
     }
     expect(nested.safe).toBe('visible');
-    expect(nested.cardholderName).toBe('سارا محمدی');
-    for (const secret of ['hunter2', 'tok_abc', 'session-secret', '4242 4242 4242 4242', '4111111111111111', 'csrf-secret']) {
+    for (const secret of [
+      'hunter2',
+      'tok_abc',
+      'session-secret',
+      '4242 4242 4242 4242',
+      '4111111111111111',
+      'csrf-secret',
+      'سارا محمدی',
+      'Sara Holder',
+    ]) {
       expect(entry.line, secret).not.toContain(secret);
     }
   });
@@ -80,13 +101,22 @@ describe('logger redaction @R47', () => {
   it('@R47 redacts secrets embedded in message strings and string values', () => {
     const { logger, lines } = captureLogger();
     logger.warn(
-      'auth failed password=hunter2 token: abc.def sid=raw-sid Authorization: Bearer xyz.123 card 4242 4242 4242 4242',
-      { note: 'cookie=sid=abc; csrf=csrf-value; expiry=12/25' },
+      'auth failed password=hunter2 token: abc.def sid=raw-sid Authorization: Bearer xyz.123 card 4242 4242 4242 4242 cardholderName=SaraHolder',
+      { note: 'cookie=sid=abc; csrf=csrf-value; expiry=12/25; cardholder_name=SaraHolder2' },
     );
     expect(lines).toHaveLength(1);
     const { line, json, level } = lines[0]!;
     expect(level).toBe('warn');
-    for (const secret of ['hunter2', 'abc.def', 'raw-sid', 'xyz.123', '4242 4242 4242 4242', 'csrf-value', '12/25']) {
+    for (const secret of [
+      'hunter2',
+      'abc.def',
+      'raw-sid',
+      'xyz.123',
+      '4242 4242 4242 4242',
+      'csrf-value',
+      '12/25',
+      'SaraHolder',
+    ]) {
       expect(line, secret).not.toContain(secret);
     }
     expect(String(json.msg)).toContain(REDACTED);

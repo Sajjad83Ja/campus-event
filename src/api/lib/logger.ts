@@ -1,7 +1,8 @@
 // Small structured JSON logger with a redaction layer (R47, design §7/§8).
 // One JSON object per line: { time, level, msg, ...fields }. info -> stdout, warn/error -> stderr.
-// Sensitive keys/values (password, token, sid, cookie, authorization, cardNumber/pan, expiry, cvv2)
-// are replaced with "[REDACTED]". Never throws (circular objects, BigInt, throwing getters, bad sinks).
+// Sensitive keys/values (password, token, sid, cookie, authorization, cardNumber/pan, cardholder
+// name, expiry, cvv2) are replaced with "[REDACTED]". Never throws (circular objects, BigInt,
+// throwing getters, bad sinks).
 import { toIso } from './time';
 
 export const REDACTED = '[REDACTED]';
@@ -22,10 +23,10 @@ export interface LoggerOptions {
 }
 
 const SENSITIVE_KEY_RE =
-  /(password|passwd|pwd|token|secret|cookie|authorization|cardnumber|expiry|cvv|sessionid|csrf)|^(pan|sid)$/;
+  /(password|passwd|pwd|token|secret|cookie|authorization|cardnumber|cardholder|expiry|cvv|sessionid|csrf)|^(pan|sid)$/;
 
 const STRING_KEY_NAMES =
-  '(?:x[_-]?csrf[_-]?token|authorization|set[_-]?cookie|cookie|session[_-]?id|card[_-]?number|password|passwd|pwd|token|csrf|sid|pan|expiry|cvv2?|secret)';
+  '(?:x[_-]?csrf[_-]?token|authorization|set[_-]?cookie|cookie|session[_-]?id|card[_-]?number|card[_-]?holder(?:[_-]?name)?|password|passwd|pwd|token|csrf|sid|pan|expiry|cvv2?|secret)';
 const SENSITIVE_KEY_VALUE_RE = new RegExp(
   `(?<![A-Za-z0-9_-])(${STRING_KEY_NAMES})("?\\s*[:=]\\s*)("[^"]*"|'[^']*'|[^\\s,;&}]+)`,
   'gi',

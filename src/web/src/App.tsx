@@ -10,18 +10,24 @@ import { RouterProvider } from 'react-router';
 
 import type { ApiError } from './api/client';
 import { resetAuthErrorHandlers, setAuthErrorHandlers } from './api/client';
+import { seedEventPreload } from './api/preload';
 import { createQueryClient } from './api/queries';
 import { loginRedirectPath } from './components/RequireAuth';
 import { createAppRouter } from './routes';
 
 export default function App() {
   const [router] = useState(createAppRouter);
-  const [queryClient] = useState(() =>
-    createQueryClient({
-      onUnauthorized: () => handleUnauthorized(router, queryClient),
+  const [queryClient] = useState(() => {
+    const client = createQueryClient({
+      onUnauthorized: () => handleUnauthorized(router, client),
       onForbidden: () => handleForbidden(router),
-    }),
-  );
+    });
+    // DEF-01: if the server inlined `#event-preload` (GET/HEAD /events/<uuid>), seed the event
+    // detail entry so the page paints from it without a GET /api/events/:id request. No-op when
+    // the block is absent or malformed. The seeded entry is fresh for QUERY_STALE_TIME_MS.
+    seedEventPreload(client);
+    return client;
+  });
 
   useEffect(() => {
     setAuthErrorHandlers({
