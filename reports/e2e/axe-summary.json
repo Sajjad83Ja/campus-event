@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T06:33:50.361Z",
+  "generatedAt": "2026-12-28T08:00:03.253Z",
   "standard": "WCAG 2.2 AA (axe tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa)",
   "failureThreshold": "serious and critical violations fail the scan; moderate/minor are reported for triage",
   "totals": {
@@ -70,7 +70,7 @@
       "name": "event-not-found",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/events/3b1de357-16aa-4b00-9caa-777c08eb2fd0",
+      "url": "http://localhost:4311/events/27ad3319-fb90-4fe2-8f04-27ee5bf6ff42",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 0
@@ -88,7 +88,7 @@
       "name": "checkout",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/checkout/2e231d8a-8340-4eff-ae61-301943cedf1f",
+      "url": "http://localhost:4311/checkout/27b67332-a6e4-4620-bbef-ee50a29f8e78",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 1
@@ -97,7 +97,7 @@
       "name": "gateway",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/payment/2e268851-797d-46b2-9beb-52b03b94cf4a",
+      "url": "http://localhost:4311/payment/835f144e-5fda-4a5e-adcb-2bc9da7e5bdf",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 2
@@ -106,7 +106,7 @@
       "name": "result-cancelled",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/payment/2e268851-797d-46b2-9beb-52b03b94cf4a/result",
+      "url": "http://localhost:4311/payment/835f144e-5fda-4a5e-adcb-2bc9da7e5bdf/result",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 1
@@ -151,7 +151,7 @@
       "name": "result-declined",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/payment/5860dae9-3149-4efc-a75c-f9645f882d9e/result",
+      "url": "http://localhost:4311/payment/672e7b98-d25f-467a-8c32-0539b3769f3d/result",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 1
@@ -160,7 +160,7 @@
       "name": "result-success",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4311/payment/4ab804bd-f3a7-4225-965c-2045129c3304/result",
+      "url": "http://localhost:4311/payment/8fc220e0-8283-4798-bba9-76b7c0b727d4/result",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 1
@@ -232,7 +232,7 @@
       "name": "result-timeout",
       "project": "chromium",
       "browser": "chromium",
-      "url": "http://localhost:4312/payment/58b31d6d-bcdb-495e-8f06-aea1a735e6c2/result",
+      "url": "http://localhost:4312/payment/df8d0335-534f-40e2-8522-ef9be921b43a/result",
       "seriousCritical": [],
       "moderateMinor": [],
       "incomplete": 1

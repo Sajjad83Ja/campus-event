@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T06:33:50.356Z",
+  "generatedAt": "2026-12-28T08:00:03.247Z",
   "source": "db/invariants.sql (I1–I5)",
   "allClean": true,
   "totalViolations": 0,

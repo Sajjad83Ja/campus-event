@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-28T06:33:50.361Z",
-  "startedAt": "2026-12-28T06:32:10.899Z",
-  "finishedAt": "2026-12-28T06:33:50.361Z",
-  "durationMs": 111980,
+  "generatedAt": "2026-12-28T08:00:03.253Z",
+  "startedAt": "2026-12-28T07:58:13.939Z",
+  "finishedAt": "2026-12-28T08:00:03.253Z",
+  "durationMs": 121067,
   "status": "passed",
   "totals": {
-    "total": 28,
-    "passed": 28,
+    "total": 29,
+    "passed": 29,
     "failed": 0,
     "skipped": 0,
     "flaky": 0
@@ -14,40 +14,39 @@
   "projects": {
     "chromium": {
       "browser": "chromium",
-      "total": 28,
-      "passed": 28,
+      "total": 29,
+      "passed": 29,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "timedOut": 0,
       "interrupted": 0,
-      "durationMs": 98214
-    },
-    "firefox-smoke": {
-      "browser": "firefox",
-      "total": 0,
-      "passed": 0,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "timedOut": 0,
-      "interrupted": 0,
-      "durationMs": 0
-    },
-    "webkit-smoke": {
-      "browser": "webkit",
-      "total": 0,
-      "passed": 0,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "timedOut": 0,
-      "interrupted": 0,
-      "durationMs": 0
+      "durationMs": 108048
     }
+  },
+  "smokeProjects": {
+    "enabled": false,
+    "optInFlag": "E2E_SMOKE=1",
+    "requires": "npx playwright install firefox webkit",
+    "projects": [
+      {
+        "name": "firefox-smoke",
+        "browser": "firefox",
+        "registered": false,
+        "status": "skipped (opt-in)"
+      },
+      {
+        "name": "webkit-smoke",
+        "browser": "webkit",
+        "registered": false,
+        "status": "skipped (opt-in)"
+      }
+    ],
+    "note": "Smoke projects (firefox, webkit) are opt-in via E2E_SMOKE=1 and require `npx playwright install firefox webkit`; the committed evidence is the Chromium run."
   },
   "testFiles": [
     "tests/e2e/admin-authz.spec.ts",
+    "tests/e2e/admin-cancel-refund.spec.ts",
     "tests/e2e/admin.spec.ts",
     "tests/e2e/auth-redirects.spec.ts",
     "tests/e2e/axe.spec.ts",
@@ -72,7 +71,7 @@
       "line": 12,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 799,
+      "durationMs": 653,
       "retry": 0,
       "tags": [
         "@R42",
@@ -87,7 +86,7 @@
       "line": 26,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1606,
+      "durationMs": 1692,
       "retry": 0,
       "tags": [
         "@R42",
@@ -102,11 +101,30 @@
       "line": 52,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1904,
+      "durationMs": 1884,
       "retry": 0,
       "tags": [
         "@R42",
         "@R38"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R40 @R36 @R49 @R38 @R26 @R34 admin creates a published event, a student pays, admin cancels it, and the student sees the refunded ticket",
+      "file": "tests/e2e/admin-cancel-refund.spec.ts",
+      "line": 28,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5227,
+      "retry": 0,
+      "tags": [
+        "@R40",
+        "@R36",
+        "@R49",
+        "@R38",
+        "@R26",
+        "@R34"
       ]
     },
     {
@@ -117,7 +135,7 @@
       "line": 25,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 3789,
+      "durationMs": 3936,
       "retry": 0,
       "tags": [
         "@R38",
@@ -135,7 +153,7 @@
       "line": 121,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 2692,
+      "durationMs": 2721,
       "retry": 0,
       "tags": [
         "@R41",
@@ -152,7 +170,7 @@
       "line": 18,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1700,
+      "durationMs": 2292,
       "retry": 0,
       "tags": [
         "@R56",
@@ -167,7 +185,7 @@
       "line": 30,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 7805,
+      "durationMs": 8147,
       "retry": 0,
       "tags": [
         "@R49",
@@ -185,7 +203,7 @@
       "line": 71,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 14697,
+      "durationMs": 15065,
       "retry": 0,
       "tags": [
         "@R49",
@@ -203,7 +221,7 @@
       "line": 145,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 3971,
+      "durationMs": 4387,
       "retry": 0,
       "tags": [
         "@R26",
@@ -221,7 +239,7 @@
       "line": 179,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 8692,
+      "durationMs": 9768,
       "retry": 0,
       "tags": [
         "@R38",
@@ -240,7 +258,7 @@
       "line": 25,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 682,
+      "durationMs": 703,
       "retry": 0,
       "tags": [
         "@R53",
@@ -255,7 +273,7 @@
       "line": 104,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1335,
+      "durationMs": 804,
       "retry": 0,
       "tags": [
         "@R53",
@@ -270,7 +288,7 @@
       "line": 13,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 380,
+      "durationMs": 382,
       "retry": 0,
       "tags": [
         "@smoke",
@@ -288,7 +306,7 @@
       "line": 46,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 742,
+      "durationMs": 923,
       "retry": 0,
       "tags": [
         "@R10",
@@ -305,7 +323,7 @@
       "line": 102,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 359,
+      "durationMs": 418,
       "retry": 0,
       "tags": [
         "@smoke",
@@ -321,7 +339,7 @@
       "line": 22,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1827,
+      "durationMs": 2083,
       "retry": 0,
       "tags": [
         "@smoke",
@@ -343,7 +361,7 @@
       "line": 21,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 6694,
+      "durationMs": 7267,
       "retry": 0,
       "tags": [
         "@R55",
@@ -358,7 +376,7 @@
       "line": 24,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1834,
+      "durationMs": 1841,
       "retry": 0,
       "tags": [
         "@R1",
@@ -379,7 +397,7 @@
       "line": 132,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 2278,
+      "durationMs": 2251,
       "retry": 0,
       "tags": [
         "@R38",
@@ -399,7 +417,7 @@
       "line": 11,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 11497,
+      "durationMs": 11734,
       "retry": 0,
       "tags": [
         "@R56",
@@ -414,7 +432,7 @@
       "line": 64,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 827,
+      "durationMs": 882,
       "retry": 0,
       "tags": [
         "@R56",
@@ -429,7 +447,7 @@
       "line": 22,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1793,
+      "durationMs": 1882,
       "retry": 0,
       "tags": [
         "@R27",
@@ -445,7 +463,7 @@
       "line": 62,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1631,
+      "durationMs": 1717,
       "retry": 0,
       "tags": [
         "@R28",
@@ -461,7 +479,7 @@
       "line": 23,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 5654,
+      "durationMs": 5852,
       "retry": 0,
       "tags": [
         "@R49",
@@ -477,7 +495,7 @@
       "line": 108,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 5838,
+      "durationMs": 5880,
       "retry": 0,
       "tags": [
         "@R49",
@@ -493,7 +511,7 @@
       "line": 43,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1405,
+      "durationMs": 1470,
       "retry": 0,
       "tags": [
         "@R58"
@@ -507,7 +525,7 @@
       "line": 20,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 1217,
+      "durationMs": 1271,
       "retry": 0,
       "tags": [
         "@R52",
@@ -523,7 +541,7 @@
       "line": 26,
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 4566,
+      "durationMs": 4916,
       "retry": 0,
       "tags": [
         "@R29",

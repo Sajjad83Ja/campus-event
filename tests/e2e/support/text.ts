@@ -105,6 +105,13 @@ export const TXT = {
   ticketsEmptyCta: 'مشاهده رویدادها',
   ticketsValidBadge: `پرداخت${Z}شده · معتبر`,
   ticketCodeLabel: 'کد بلیت',
+  ticketsRefundedBadge: `بازپرداخت${Z}شده`,
+  ticketsRefundedNote:
+    'رویداد توسط برگزارکننده لغو شد. این بلیت دیگر معتبر نیست و برای ورود قابل استفاده نیست.',
+  ticketsRefundedStubLabel: `بازپرداخت شبیه${Z}سازی${Z}شده`,
+  ticketRefundAmountLabel: 'مبلغ بازپرداخت:',
+  // 50,000 Toman per seat — the price of the event created by the cancel/refund journey.
+  priceRefundEvent: '۵۰٬۰۰۰ تومان',
 
   // --- admin ---
   adminEventsTitle: `پنل مدیریت — رویدادها`,
@@ -125,6 +132,9 @@ export const TXT = {
   adminStatusPublished: 'منتشرشده',
   adminStatusDraft: `پیش${Z}نویس`,
   adminStatusCancelled: 'لغوشده',
+  adminOrderStatusRefunded: `بازپرداخت${Z}شده`,
+  adminSeatStatAvailable: 'آزاد',
+  apiEventCancelled: 'این رویداد لغو شده است.',
   adminNewTitleLabel: 'عنوان رویداد',
   adminDescriptionLabel: 'توضیحات',
   adminVenueLabel: 'محل برگزاری',

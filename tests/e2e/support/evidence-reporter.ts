@@ -47,6 +47,35 @@ interface AxeRecord extends AxeScanRecord {
   test: string;
 }
 
+interface SmokeProjectInfo {
+  name: string;
+  browser: string;
+  registered: boolean;
+  status: 'registered' | 'skipped (opt-in)';
+}
+
+interface SmokeProjectsSummary {
+  enabled: boolean;
+  optInFlag: string;
+  requires: string;
+  projects: SmokeProjectInfo[];
+  note: string;
+}
+
+// Mirrors the opt-in smoke projects in playwright.config.ts. They are only registered when
+// E2E_SMOKE=1 (and after `npx playwright install firefox webkit`), so a default Chromium run
+// reports them as "skipped (opt-in)" instead of a silent 0/0/0 row.
+const SMOKE_PROJECTS: ReadonlyArray<{ name: string; browser: string }> = [
+  { name: 'firefox-smoke', browser: 'firefox' },
+  { name: 'webkit-smoke', browser: 'webkit' },
+];
+const SMOKE_OPT_IN_FLAG = 'E2E_SMOKE=1';
+const SMOKE_REQUIRES = 'npx playwright install firefox webkit';
+const SMOKE_NOTE_DISABLED =
+  'Smoke projects (firefox, webkit) are opt-in via E2E_SMOKE=1 and require `npx playwright install firefox webkit`; the committed evidence is the Chromium run.';
+const SMOKE_NOTE_ENABLED =
+  'Smoke projects (firefox-smoke, webkit-smoke) were registered because E2E_SMOKE=1 was set (they require `npx playwright install firefox webkit`).';
+
 const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 const MAX_ERROR_LINES = 25;
 
@@ -214,6 +243,20 @@ export default class EvidenceReporter implements Reporter {
     );
 
     const generatedAt = new Date().toISOString();
+    const configuredNames = new Set(this.configuredProjects.map((project) => project.name));
+    const smokeEnabled = SMOKE_PROJECTS.some((project) => configuredNames.has(project.name));
+    const smokeProjects: SmokeProjectsSummary = {
+      enabled: smokeEnabled,
+      optInFlag: SMOKE_OPT_IN_FLAG,
+      requires: SMOKE_REQUIRES,
+      projects: SMOKE_PROJECTS.map((project) => ({
+        name: project.name,
+        browser: project.browser,
+        registered: configuredNames.has(project.name),
+        status: configuredNames.has(project.name) ? 'registered' : 'skipped (opt-in)',
+      })),
+      note: smokeEnabled ? SMOKE_NOTE_ENABLED : SMOKE_NOTE_DISABLED,
+    };
     const runSummary = {
       generatedAt,
       startedAt: this.startedAt,
@@ -222,6 +265,7 @@ export default class EvidenceReporter implements Reporter {
       status: result.status,
       totals,
       projects,
+      smokeProjects,
       testFiles: [...new Set(this.suiteFiles)].sort(),
       tests: this.records,
     };
@@ -282,6 +326,7 @@ export default class EvidenceReporter implements Reporter {
       status: string;
       totals: { total: number; passed: number; failed: number; skipped: number; flaky: number };
       projects: Record<string, ProjectTotals>;
+      smokeProjects: SmokeProjectsSummary;
       testFiles: string[];
       tests: TestRecord[];
     },
@@ -296,6 +341,7 @@ export default class EvidenceReporter implements Reporter {
     lines.push(
       `- Totals: ${run.totals.total} tests, ${run.totals.passed} passed, ${run.totals.failed} failed, ${run.totals.skipped} skipped, ${run.totals.flaky} flaky`,
     );
+    lines.push(`- ${run.smokeProjects.note}`);
     lines.push('');
     lines.push('## Projects and browsers');
     lines.push('');
@@ -305,6 +351,10 @@ export default class EvidenceReporter implements Reporter {
       lines.push(
         `| ${name} | ${p.browser} | ${p.total} | ${p.passed} | ${p.failed} | ${p.timedOut} | ${p.skipped} | ${p.flaky} |`,
       );
+    }
+    for (const smoke of run.smokeProjects.projects) {
+      if (smoke.registered) continue; // already listed from the configured projects above
+      lines.push(`| ${smoke.name} | ${smoke.browser} | skipped (opt-in) | — | — | — | — | — |`);
     }
     lines.push('');
     lines.push('## Axe (WCAG 2.2 AA)');

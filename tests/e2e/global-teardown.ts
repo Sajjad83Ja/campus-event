@@ -1,5 +1,6 @@
 // Playwright global teardown: stop both temp servers, run the data invariants (I1–I5) against
-// each E2E database and write reports/e2e/invariants.json, then delete the temp databases.
+// each E2E database, write reports/e2e/invariants.json, delete the temp databases, and fail the
+// run (throw) when any invariant row was reported.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -33,6 +34,14 @@ interface ProfileInvariantResult {
   clean: boolean;
   violationCount: number;
   violations: InvariantViolation[];
+}
+
+interface InvariantReport {
+  generatedAt: string;
+  source: string;
+  allClean: boolean;
+  totalViolations: number;
+  databases: ProfileInvariantResult[];
 }
 
 function killPid(pid: number | null | undefined): void {
@@ -108,54 +117,67 @@ export default async function globalTeardown(): Promise<void> {
   await waitForPortFree(DEFAULT_PORT);
   await waitForPortFree(SHORT_PORT);
 
-  // 2. Run invariants against both databases before deleting them.
-  const results: ProfileInvariantResult[] = [];
-  for (const [profile, databasePath] of [
-    ['default', state.defaultDatabasePath],
-    ['short', state.shortDatabasePath],
-  ] as const) {
-    try {
-      const violations = checkInvariants(databasePath);
-      results.push({
-        profile,
-        database: `${profile}.sqlite`,
-        clean: violations.length === 0,
-        violationCount: violations.length,
-        violations,
-      });
-    } catch (error) {
-      results.push({
-        profile,
-        database: `${profile}.sqlite`,
-        clean: false,
-        violationCount: -1,
-        violations: [
-          {
-            invariant: 'ERROR',
-            check_name: 'invariants_check_failed',
-            ref_id: null,
-            detail: error instanceof Error ? error.message : String(error),
-          },
-        ],
-      });
+  // 2–3. Run invariants against both databases before deleting them, write the evidence file,
+  // and always remove the temp databases + state file (no credentials left behind) — even if
+  // the invariant check itself throws.
+  let report: InvariantReport | null = null;
+  try {
+    const results: ProfileInvariantResult[] = [];
+    for (const [profile, databasePath] of [
+      ['default', state.defaultDatabasePath],
+      ['short', state.shortDatabasePath],
+    ] as const) {
+      try {
+        const violations = checkInvariants(databasePath);
+        results.push({
+          profile,
+          database: `${profile}.sqlite`,
+          clean: violations.length === 0,
+          violationCount: violations.length,
+          violations,
+        });
+      } catch (error) {
+        results.push({
+          profile,
+          database: `${profile}.sqlite`,
+          clean: false,
+          violationCount: -1,
+          violations: [
+            {
+              invariant: 'ERROR',
+              check_name: 'invariants_check_failed',
+              ref_id: null,
+              detail: error instanceof Error ? error.message : String(error),
+            },
+          ],
+        });
+      }
     }
+
+    report = {
+      generatedAt: new Date().toISOString(),
+      source: 'db/invariants.sql (I1–I5)',
+      allClean: results.every((result) => result.clean),
+      totalViolations: results.reduce((sum, result) => sum + Math.max(result.violationCount, 0), 0),
+      databases: results,
+    };
+    mkdirSync(REPORTS_DIR, { recursive: true });
+    writeFileSync(join(REPORTS_DIR, 'invariants.json'), `${JSON.stringify(report, null, 2)}\n`);
+    console.log(
+      `[e2e] invariants: ${report.allClean ? 'clean' : 'VIOLATIONS FOUND'} (${report.totalViolations} row(s))`,
+    );
+  } finally {
+    // Remove temp databases and the state file (no credentials left behind).
+    removeTempDatabase(state.defaultDatabasePath);
+    removeTempDatabase(state.shortDatabasePath);
+    rmSync(STATE_FILE, { force: true });
   }
 
-  const report = {
-    generatedAt: new Date().toISOString(),
-    source: 'db/invariants.sql (I1–I5)',
-    allClean: results.every((result) => result.clean),
-    totalViolations: results.reduce((sum, result) => sum + Math.max(result.violationCount, 0), 0),
-    databases: results,
-  };
-  mkdirSync(REPORTS_DIR, { recursive: true });
-  writeFileSync(join(REPORTS_DIR, 'invariants.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(
-    `[e2e] invariants: ${report.allClean ? 'clean' : 'VIOLATIONS FOUND'} (${report.totalViolations} row(s))`,
-  );
-
-  // 3. Remove temp databases and the state file (no credentials left behind).
-  removeTempDatabase(state.defaultDatabasePath);
-  removeTempDatabase(state.shortDatabasePath);
-  rmSync(STATE_FILE, { force: true });
+  // 4. A dirty database must fail the run — only after invariants.json is on disk and the temp
+  // databases/state file have been removed above.
+  if (report !== null && !report.allClean) {
+    throw new Error(
+      `E2E invariants violated: ${report.totalViolations} row(s) — see reports/e2e/invariants.json`,
+    );
+  }
 }
