@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T00:52:39.751Z",
+  "generatedAt": "2026-12-28T02:51:59.772Z",
   "tool": "scripts/perf/check-size.mjs",
   "node": "v24.21.0",
   "budget": {
@@ -10,51 +10,66 @@
   "initialJs": {
     "files": [
       {
-        "path": "assets/index-DSmYzvVD.js",
-        "rawBytes": 446972,
-        "gzipBytes": 134568
+        "path": "assets/index-BL9goe_L.js",
+        "rawBytes": 453334,
+        "gzipBytes": 136342
       }
     ],
-    "rawBytes": 446972,
-    "gzipBytes": 134568,
-    "gzipKb": 131.4,
-    "percentOfBudget": 52.6,
+    "rawBytes": 453334,
+    "gzipBytes": 136342,
+    "gzipKb": 133.1,
+    "percentOfBudget": 53.3,
     "pass": true
   },
   "initialCss": {
     "files": [
       {
-        "path": "assets/index-D0ilFUK4.css",
-        "rawBytes": 65830,
-        "gzipBytes": 11453
+        "path": "assets/index-WPSS7EX6.css",
+        "rawBytes": 68073,
+        "gzipBytes": 11762
       }
     ],
-    "rawBytes": 65830,
-    "gzipBytes": 11453,
-    "gzipKb": 11.2,
+    "rawBytes": 68073,
+    "gzipBytes": 11762,
+    "gzipKb": 11.5,
     "informational": true
   },
   "lazyJs": {
     "files": [
       {
-        "path": "assets/AdminEventEditPage-FQvj6RjH.js",
-        "rawBytes": 348,
-        "gzipBytes": 291
+        "path": "assets/admin-CsFqMwJS.js",
+        "rawBytes": 11501,
+        "gzipBytes": 3736
       },
       {
-        "path": "assets/AdminEventNewPage-DPqwWxl9.js",
-        "rawBytes": 348,
-        "gzipBytes": 296
+        "path": "assets/AdminAlert-BLMcxkbt.js",
+        "rawBytes": 322,
+        "gzipBytes": 256
       },
       {
-        "path": "assets/AdminEventsPage-CjAELTWQ.js",
-        "rawBytes": 385,
-        "gzipBytes": 317
+        "path": "assets/AdminEventEditPage-BIX8iuED.js",
+        "rawBytes": 6767,
+        "gzipBytes": 2663
       },
       {
-        "path": "assets/AdminReservationsPage-BGicTrZa.js",
-        "rawBytes": 358,
-        "gzipBytes": 304
+        "path": "assets/AdminEventNewPage-BQ7s9wjJ.js",
+        "rawBytes": 4014,
+        "gzipBytes": 1695
+      },
+      {
+        "path": "assets/AdminEventsPage-Bi1YGdWj.js",
+        "rawBytes": 7861,
+        "gzipBytes": 2900
+      },
+      {
+        "path": "assets/AdminReservationsPage-DT8YA6BJ.js",
+        "rawBytes": 6609,
+        "gzipBytes": 2251
+      },
+      {
+        "path": "assets/AdminSeatStats-CSERt5Tu.js",
+        "rawBytes": 585,
+        "gzipBytes": 245
       },
       {
         "path": "assets/dist-BSbv0xls.js",
@@ -62,23 +77,33 @@
         "gzipBytes": 1306
       },
       {
-        "path": "assets/PaymentPage-CXgUaI88.js",
-        "rawBytes": 17514,
-        "gzipBytes": 5875
+        "path": "assets/EventDetailsFields-DeIuX0Zz.js",
+        "rawBytes": 13102,
+        "gzipBytes": 3921
       },
       {
-        "path": "assets/PaymentResultPage-BDDgCidr.js",
-        "rawBytes": 8854,
-        "gzipBytes": 3060
+        "path": "assets/PaymentPage-BFsT9a9g.js",
+        "rawBytes": 17494,
+        "gzipBytes": 5864
+      },
+      {
+        "path": "assets/PaymentResultPage-x4yOUij1.js",
+        "rawBytes": 8889,
+        "gzipBytes": 3075
+      },
+      {
+        "path": "assets/urlState-B_i8jxac.js",
+        "rawBytes": 702,
+        "gzipBytes": 374
       }
     ],
-    "rawBytes": 30396,
-    "gzipBytes": 11449,
-    "gzipKb": 11.2,
+    "rawBytes": 80435,
+    "gzipBytes": 28286,
+    "gzipKb": 27.6,
     "informational": true
   },
   "secretScan": {
-    "filesScanned": 11,
+    "filesScanned": 18,
     "patternRules": [
       "ADMIN_PASSWORD",
       "DATABASE_PATH",

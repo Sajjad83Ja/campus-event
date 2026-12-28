@@ -113,23 +113,46 @@ function EventDetailLoading() {
       <div role="status" aria-busy="true" aria-live="polite">
         <h1 className="sr-only">{EVENT_DETAIL_TITLE}</h1>
         <span className="sr-only">{EVENT_DETAIL_LOADING_TEXT}</span>
-        <div className="playbill playbill--skeleton" aria-hidden="true">
-          <Skeleton variant="text-short" />
-          <Skeleton variant="title" className="event-skeleton__title" />
-          <Skeleton variant="text" />
+        {/* The skeleton mirrors the loaded page's block sequence and heights (back link,
+            playbill, seat + about panels, selection panel) so the header, footer and
+            panels keep their position when the event arrives (CLS / R56). */}
+        <div className="back-link event-skeleton__back" aria-hidden="true">
           <Skeleton variant="text-short" />
         </div>
-        <div className="panel event-skeleton__grid" aria-hidden="true">
-          <Skeleton variant="title" />
-          <div className="skeleton-seat-grid">
-            {[0, 1, 2].map((row) => (
-              <div className="skeleton-seat-row" key={row}>
-                {[0, 1, 2, 3, 4, 5].map((seat) => (
-                  <span className="skeleton-seat" key={seat} />
+        <div className="playbill playbill--skeleton" aria-hidden="true">
+          <Skeleton variant="text-short" className="event-skeleton__cat" />
+          <Skeleton variant="title" className="event-skeleton__title" />
+          <Skeleton variant="text" className="event-skeleton__title-line" />
+          <Skeleton variant="text-short" className="event-skeleton__date" />
+          <Skeleton variant="text-short" className="event-skeleton__meta" />
+          <Skeleton variant="text" className="event-skeleton__foot" />
+        </div>
+        <div className="event-layout event-layout--skeleton" aria-hidden="true">
+          <div className="event-layout__main">
+            <section className="panel event-skeleton__seats">
+              <Skeleton variant="title" className="event-skeleton__panel-title" />
+              <div className="skeleton-seat-grid">
+                {[0, 1, 2].map((row) => (
+                  <div className="skeleton-seat-row" key={row}>
+                    {[0, 1, 2, 3, 4, 5].map((seat) => (
+                      <span className="skeleton-seat" key={seat} />
+                    ))}
+                  </div>
                 ))}
               </div>
-            ))}
+            </section>
+            <section className="panel event-skeleton__about">
+              <Skeleton variant="title" className="event-skeleton__panel-title" />
+              <Skeleton variant="text" />
+              <Skeleton variant="text-short" />
+            </section>
           </div>
+          <aside className="selection-panel event-skeleton__selection">
+            <Skeleton variant="title" />
+            <Skeleton variant="text" />
+            <Skeleton variant="text-short" />
+            <Skeleton variant="block" className="event-skeleton__cta" />
+          </aside>
         </div>
       </div>
     </div>

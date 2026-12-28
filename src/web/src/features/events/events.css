@@ -151,10 +151,61 @@
   block-size: 44px;
 }
 
+/* Featured playbill skeleton (CLS): reserves the loaded playbill's slot above the section
+   heading so the heading and programme list do not jump when the first page arrives.
+   min-block-size tracks the rendered playbill height per layout (2-column > 960, stacked below). */
+.featured--skeleton .playbill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 437px;
+}
+
+.featured-skeleton .skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink-on-dark) 12%, transparent) 25%,
+    color-mix(in srgb, var(--ink-on-dark) 26%, transparent) 50%,
+    color-mix(in srgb, var(--ink-on-dark) 12%, transparent) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.featured-skeleton__cat {
+  block-size: 22px;
+  inline-size: 96px;
+}
+
+.featured-skeleton__title {
+  block-size: 40px;
+  inline-size: 72%;
+  margin-block-start: var(--space-3);
+}
+
+.featured-skeleton__date {
+  block-size: 32px;
+  inline-size: 180px;
+}
+
+.featured-skeleton__meta {
+  block-size: 18px;
+  inline-size: 55%;
+}
+
+.featured-skeleton__foot {
+  block-size: 44px;
+  inline-size: 100%;
+  margin-block-start: auto;
+}
+
 @media (max-width: 960px) {
   .discovery {
     grid-template-columns: 240px minmax(0, 1fr);
     gap: var(--space-6);
+  }
+
+  .featured--skeleton .playbill {
+    min-block-size: 366px;
   }
 }
 
@@ -176,5 +227,15 @@
 
   .pagination {
     justify-content: center;
+  }
+
+  .featured--skeleton .playbill {
+    min-block-size: 452px;
+  }
+}
+
+@media (max-width: 480px) {
+  .featured--skeleton .playbill {
+    min-block-size: 490px;
   }
 }

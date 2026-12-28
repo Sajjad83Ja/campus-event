@@ -10,7 +10,14 @@
 // `buildBaseChain(cfg, { mount })`.
 import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
-import express, { Router, type Express, type RequestHandler } from 'express';
+import {
+  constants as zlibConstants,
+  createBrotliCompress,
+  createGzip,
+  type BrotliCompress,
+  type Gzip,
+} from 'node:zlib';
+import express, { Router, type Express, type RequestHandler, type Response } from 'express';
 import { JSON_BODY_LIMIT_BYTES } from '@shared/constants';
 import type { Config } from './config';
 import { openDatabase, REPO_ROOT, resolveDatabasePath, type Db } from './db/connection';
@@ -62,6 +69,233 @@ export interface AppOptions extends BaseChainOptions {
 const noop: RequestHandler = (_req, _res, next) => {
   next();
 };
+
+// --- Response compression (C2 perf fix: gzip / brotli via node:zlib, no extra dependency) ---
+// Mounted early in `buildBaseChain` so it wraps the `/api` routers, `express.static` (hashed
+// assets), `res.sendFile` (SPA fallback) and JSON error envelopes alike. The transform wraps
+// `res.write` / `res.end`; the decision is made once headers and the body size are known.
+// Security headers and `Cache-Control` set before the body are left untouched; the weak ETag
+// computed on the uncompressed bytes stays valid, so conditional GET / 304 keeps working.
+
+const COMPRESSION_THRESHOLD_BYTES = 1024;
+const COMPRESSIBLE_MIME_TYPES = new Set([
+  'text/html',
+  'text/css',
+  'text/plain',
+  'text/javascript',
+  'text/xml',
+  'application/javascript',
+  'application/x-javascript',
+  'application/json',
+  'application/manifest+json',
+  'application/xml',
+  'image/svg+xml',
+]);
+
+type ContentEncoding = 'br' | 'gzip';
+
+/**
+ * Picks the response encoding from an `Accept-Encoding` header: honours q-values, treats `*`
+ * as a fallback for unlisted codings, prefers brotli over gzip on a tie, and returns `null`
+ * (identity) when no supported coding is acceptable or the header is missing.
+ */
+export function pickContentEncoding(header: string | string[] | undefined): ContentEncoding | null {
+  const raw = Array.isArray(header) ? header.join(',') : header;
+  if (raw === undefined || raw.trim() === '') return null;
+  let br = -1;
+  let gzip = -1;
+  let wildcard = -1;
+  for (const part of raw.split(',')) {
+    const [namePart = '', ...params] = part.split(';');
+    const name = namePart.trim().toLowerCase();
+    if (name === '') continue;
+    let q = 1;
+    for (const param of params) {
+      const match = /^\s*q\s*=\s*([0-9.]+)\s*$/i.exec(param);
+      if (match !== null) {
+        const parsed = Number(match[1]);
+        q = Number.isFinite(parsed) ? parsed : 0;
+      }
+    }
+    if (name === 'br') br = q;
+    else if (name === 'gzip' || name === 'x-gzip') gzip = q;
+    else if (name === '*') wildcard = q;
+  }
+  if (br < 0 && wildcard >= 0) br = wildcard;
+  if (gzip < 0 && wildcard >= 0) gzip = wildcard;
+  if (br <= 0 && gzip <= 0) return null;
+  if (br > 0 && br >= gzip) return 'br';
+  return gzip > 0 ? 'gzip' : null;
+}
+
+function baseMimeType(contentType: unknown): string {
+  if (typeof contentType !== 'string') return '';
+  const semi = contentType.indexOf(';');
+  return (semi === -1 ? contentType : contentType.slice(0, semi)).trim().toLowerCase();
+}
+
+function chunkByteLength(chunk: unknown): number | undefined {
+  if (typeof chunk === 'string') return Buffer.byteLength(chunk);
+  if (chunk instanceof Uint8Array) return chunk.byteLength;
+  return undefined;
+}
+
+type RawWrite = (...args: unknown[]) => boolean;
+type RawEnd = (...args: unknown[]) => unknown;
+
+function createCompressionMiddleware(): RequestHandler {
+  return (req, res, next) => {
+    const encoding = pickContentEncoding(req.headers['accept-encoding']);
+    const originalWrite = res.write;
+    const originalEnd = res.end;
+    const rawWrite = res.write.bind(res) as unknown as RawWrite;
+    const rawEnd = res.end.bind(res) as unknown as RawEnd;
+
+    let mode: 'pending' | 'compress' | 'identity' = 'pending';
+    let compressor: Gzip | BrotliCompress | null = null;
+    let rawPaused = false;
+    let callerAwaitingDrain = false;
+    let pendingEndCallback: (() => void) | undefined;
+
+    const decide = (chunkSize: number | undefined, isFinal: boolean): boolean => {
+      if (res.headersSent) return false;
+      const status = res.statusCode;
+      if (status < 200 || status === 204 || status === 206 || status === 304) return false;
+      const mime = baseMimeType(res.getHeader('content-type'));
+      if (!COMPRESSIBLE_MIME_TYPES.has(mime)) return false;
+      if (res.getHeader('content-encoding') !== undefined) return false;
+      if (req.headers.range !== undefined) return false;
+      const cacheControl = res.getHeader('cache-control');
+      if (typeof cacheControl === 'string' && /no-transform/i.test(cacheControl)) return false;
+      res.vary('Accept-Encoding');
+      if (encoding === null || req.method === 'HEAD') return false;
+      const declared = res.getHeader('content-length');
+      if (declared !== undefined) {
+        const length = Number(declared);
+        return !(Number.isFinite(length) && length < COMPRESSION_THRESHOLD_BYTES);
+      }
+      if (isFinal && chunkSize !== undefined && chunkSize < COMPRESSION_THRESHOLD_BYTES) return false;
+      return true;
+    };
+
+    const startCompressor = (chosen: ContentEncoding): void => {
+      res.setHeader('Content-Encoding', chosen);
+      // The compressed length is unknown up front: drop Content-Length and stream chunked.
+      res.removeHeader('Content-Length');
+      compressor =
+        chosen === 'br'
+          ? createBrotliCompress({ params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 } })
+          : createGzip({ level: 6 });
+      const active = compressor;
+      // Two independent backpressure signals share the `res` object:
+      //  - the raw socket is full (`rawWrite` returned false) -> pause the compressor until the
+      //    response emits 'drain';
+      //  - the compressor's input buffer is full (`compressor.write` returned false) -> the
+      //    caller waits for 'drain' on `res`, so bridge the compressor's 'drain' to `res`.
+      // Without the bridge, a source piped into `res` (e.g. `express.static` streaming a file)
+      // parks forever: the raw response drained already, so it never emits 'drain' itself.
+      const onResDrain = (): void => {
+        if (!rawPaused) return;
+        rawPaused = false;
+        active.resume();
+      };
+      const onCompressorDrain = (): void => {
+        if (!callerAwaitingDrain) return;
+        callerAwaitingDrain = false;
+        if (!res.destroyed) res.emit('drain');
+      };
+      active.on('data', (chunk: Buffer) => {
+        if (rawWrite(chunk) === false && !rawPaused) {
+          rawPaused = true;
+          active.pause();
+        }
+      });
+      active.on('drain', onCompressorDrain);
+      active.on('end', () => {
+        res.off('drain', onResDrain);
+        active.off('drain', onCompressorDrain);
+        const callback = pendingEndCallback;
+        pendingEndCallback = undefined;
+        if (callback !== undefined) rawEnd(callback);
+        else rawEnd();
+      });
+      active.on('error', (error: Error) => {
+        res.off('drain', onResDrain);
+        res.destroy(error);
+      });
+      res.on('drain', onResDrain);
+      res.on('close', () => {
+        if (!active.writableEnded) active.destroy();
+      });
+    };
+
+    const settleMode = (firstChunk: unknown, isFinal: boolean): void => {
+      if (mode !== 'pending') return;
+      if (decide(chunkByteLength(firstChunk), isFinal) && encoding !== null) {
+        mode = 'compress';
+        startCompressor(encoding);
+      } else {
+        mode = 'identity';
+        res.write = originalWrite;
+        res.end = originalEnd;
+      }
+    };
+
+    const writeToCompressor = (
+      chunk: unknown,
+      encOrCb?: BufferEncoding | ((error?: Error | null) => void),
+      cb?: (error?: Error | null) => void,
+    ): boolean => {
+      const active = compressor;
+      if (active === null) return false;
+      let result: boolean;
+      if (typeof encOrCb === 'function') result = active.write(chunk, encOrCb);
+      else if (encOrCb !== undefined) result = active.write(chunk, encOrCb, cb);
+      else result = active.write(chunk, cb);
+      if (!result) callerAwaitingDrain = true;
+      return result;
+    };
+
+    res.write = function write(this: Response, chunk: unknown, encOrCb?: BufferEncoding | ((error?: Error | null) => void), cb?: (error?: Error | null) => void): boolean {
+      settleMode(chunk, false);
+      if (mode === 'compress') return writeToCompressor(chunk, encOrCb, cb);
+      if (typeof encOrCb === 'function') return rawWrite(chunk, encOrCb);
+      if (encOrCb !== undefined) return rawWrite(chunk, encOrCb, cb);
+      return rawWrite(chunk, cb);
+    } as unknown as Response['write'];
+
+    res.end = function end(this: Response, ...args: unknown[]): Response {
+      let chunk: unknown;
+      let encOrCb: BufferEncoding | undefined;
+      let cb: (() => void) | undefined;
+      if (typeof args[0] === 'function') {
+        cb = args[0] as () => void;
+      } else {
+        chunk = args[0];
+        if (typeof args[1] === 'function') cb = args[1] as () => void;
+        else {
+          encOrCb = args[1] as BufferEncoding | undefined;
+          cb = args[2] as (() => void) | undefined;
+        }
+      }
+      settleMode(chunk, true);
+      if (mode === 'compress' && compressor !== null) {
+        pendingEndCallback = cb;
+        if (chunk !== undefined && chunk !== null) {
+          if (encOrCb !== undefined) compressor.end(chunk, encOrCb);
+          else compressor.end(chunk);
+        } else {
+          compressor.end();
+        }
+        return this;
+      }
+      rawEnd(...args);
+      return this;
+    } as unknown as Response['end'];
+
+    next();
+  };
+}
 
 /** Router mounted at `/api`: health plus module routers added by later tasks (mount lines live here). */
 export const apiRouter: Router = Router();
@@ -139,6 +373,7 @@ export function buildBaseChain(cfg: Config, options: BaseChainOptions = {}): Exp
     res.locals.requestId = newId();
     next();
   });
+  app.use(createCompressionMiddleware());
   app.use(express.json({ limit: JSON_BODY_LIMIT_BYTES, strict: true }));
   app.use(options.csrf ?? noop);
   app.use(options.session ?? noop);

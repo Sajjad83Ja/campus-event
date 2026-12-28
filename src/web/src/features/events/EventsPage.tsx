@@ -64,6 +64,23 @@ function FilterSkeleton() {
   );
 }
 
+// Loading placeholder for the featured playbill (CLS / R56). It occupies the same slot and
+// footprint as `FeaturedPlaybill` above the section heading, so when the first page arrives
+// the heading and list below keep their position instead of jumping.
+function FeaturedPlaybillSkeleton() {
+  return (
+    <section className="featured featured--skeleton" aria-hidden="true">
+      <div className="playbill featured-skeleton">
+        <Skeleton variant="text-short" className="featured-skeleton__cat" />
+        <Skeleton variant="title" className="featured-skeleton__title" />
+        <Skeleton variant="text" className="featured-skeleton__date" />
+        <Skeleton variant="text-short" className="featured-skeleton__meta" />
+        <Skeleton variant="text" className="featured-skeleton__foot" />
+      </div>
+    </section>
+  );
+}
+
 function EventRow({ event }: { event: EventSummary }) {
   const parts = toJalaliParts(event.startAt);
   const priceText = event.priceToman > 0 ? formatToman(event.priceToman) : 'رایگان';
@@ -515,8 +532,16 @@ export default function EventsPage() {
           </form>
         </details>
 
-        <div className="discovery__main">
-          {featuredEvent ? <FeaturedPlaybill event={featuredEvent} /> : null}
+        <div
+          className={
+            isInitialLoading || awaitingPage ? 'discovery__main discovery__main--loading' : 'discovery__main'
+          }
+        >
+          {featuredEvent ? (
+            <FeaturedPlaybill event={featuredEvent} />
+          ) : isInitialLoading || awaitingPage ? (
+            <FeaturedPlaybillSkeleton />
+          ) : null}
           <div className="section-head">
             <h2>برنامه رویدادها</h2>
             <span className="section-head__count" aria-live="polite">
