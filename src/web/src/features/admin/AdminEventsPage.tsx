@@ -199,12 +199,18 @@ export default function AdminEventsPage() {
   const [cancelTarget, setCancelTarget] = useState<AdminEventRow | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelErrorSignal, setCancelErrorSignal] = useState(0);
+  // Id of the event whose cancel just succeeded — used to move focus off the opener button,
+  // which the refetch disables (a disabled focused button drops focus to <body>).
+  const [lastCancelledId, setLastCancelledId] = useState<string | null>(null);
+  const cancelFocusDoneRef = useRef<string | null>(null);
+  const pageTitleRef = useRef<HTMLHeadingElement>(null);
 
   const cancelMutation = useMutation<AdminEventRow, ApiError, AdminEventRow>({
     mutationFn: (event) => adminCancelEvent(event.id),
     onSuccess: (updated, event) => {
       setCancelTarget(null);
       setCancelError(null);
+      setLastCancelledId(event.id);
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.all() });
       push(cancelSuccessMessage(event.title || updated.title), 'success');
@@ -233,6 +239,29 @@ export default function AdminEventsPage() {
     setCancelError(null);
     cancelMutation.mutate(cancelTarget);
   };
+
+  // --- focus after a confirmed cancel ------------------------------------------------------
+  // Dialog restores focus to its opener («لغو رویداد»), which the invalidated refetch disables —
+  // disabling the focused button drops focus to <body>. Wait until the refreshed list actually
+  // renders the row as cancelled (so the disabled re-render already happened), then move focus
+  // to that row's still-enabled «ویرایش» link; fall back to the page h1 if the row was filtered
+  // out (e.g. ?status=published) and the refetch has settled without it.
+  useEffect(() => {
+    if (lastCancelledId === null || cancelFocusDoneRef.current === lastCancelledId) return;
+    const row = items.find((item) => item.id === lastCancelledId);
+    if (row) {
+      if (row.status !== 'cancelled') return; // wait for the refetch to show it cancelled
+      cancelFocusDoneRef.current = lastCancelledId;
+      const editLink = document.getElementById(`admin-event-edit-${lastCancelledId}`);
+      if (editLink instanceof HTMLElement) editLink.focus();
+      else pageTitleRef.current?.focus();
+      return;
+    }
+    // Row is not in the list: wait for the refetch to settle before falling back.
+    if (eventsQuery.isPending || eventsQuery.isFetching) return;
+    cancelFocusDoneRef.current = lastCancelledId;
+    pageTitleRef.current?.focus();
+  }, [lastCancelledId, items, eventsQuery.isPending, eventsQuery.isFetching]);
 
   // --- content ----------------------------------------------------------------------------
   const awaitingPage =
@@ -350,6 +379,7 @@ export default function AdminEventsPage() {
                     <td role="cell" className="admin-table__actions" data-label={ADMIN_COL_ACTIONS}>
                       <div className="row-actions">
                         <LinkButton
+                          id={`admin-event-edit-${event.id}`}
                           to={`/admin/events/${encodeURIComponent(event.id)}/edit`}
                           variant="secondary"
                           size="sm"
@@ -420,7 +450,9 @@ export default function AdminEventsPage() {
       <div className="page-head">
         <div className="page-head__row">
           <div>
-            <h1 className="page-title">{ADMIN_EVENTS_TITLE}</h1>
+            <h1 ref={pageTitleRef} tabIndex={-1} className="page-title">
+              {ADMIN_EVENTS_TITLE}
+            </h1>
             <p className="page-lede">{ADMIN_EVENTS_LEDE}</p>
           </div>
           <div className="admin-head-actions">

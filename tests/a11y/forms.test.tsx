@@ -3,6 +3,8 @@
 // aria-invalid), PasswordInput show/hide toggle with autocomplete, ErrorSummary role=alert links,
 // Button loading state, Tabs keyboard navigation, Dialog focus management.
 import '@testing-library/jest-dom/vitest';
+import { readFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -188,6 +190,26 @@ describe('ErrorSummary (@R53)', () => {
     // Each link target exists in the document.
     expect(document.getElementById('email')).not.toBeNull();
     expect(document.getElementById('password')).not.toBeNull();
+  });
+
+  // WCAG 2.2 AA 2.5.8 target-size: jsdom cannot measure layout, so pin the source-level rules
+  // in the style of tokens.test.ts. Summary links are ≥24px tall and the list has a gap.
+  it('styles summary links as ≥24px targets with spacing (@R53 @R54)', () => {
+    // File-relative ROOT in the style of tests/a11y/tokens.test.ts: under the jsdom environment
+    // import.meta.url is an http:// base, so use import.meta.dirname (vite-node / Node ≥ 20.11).
+    const ROOT = `${resolve(import.meta.dirname, '..', '..')}${sep}`;
+    const componentsCss = readFileSync(`${ROOT}src/web/src/styles/components.css`, 'utf8');
+    const linkRule = componentsCss.match(/\.error-summary a\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(linkRule).toMatch(/display:\s*inline-flex/);
+    expect(linkRule).toMatch(/align-items:\s*center/);
+    expect(linkRule).toMatch(/padding-block:\s*2px/);
+    const minSize = linkRule.match(/min-(?:block|inline)-size:\s*(\d+(?:\.\d+)?)px/);
+    expect(minSize, '.error-summary a must declare a min-block-size').not.toBeNull();
+    expect(Number(minSize![1])).toBeGreaterThanOrEqual(24);
+
+    const listRule = componentsCss.match(/\.error-summary ul\s*\{([^}]*)\}/)?.[1] ?? '';
+    // gap: var(--space-1) = 4px between adjacent link targets.
+    expect(listRule).toMatch(/gap:\s*(?:var\(--space-1\)|4px)/);
   });
 });
 

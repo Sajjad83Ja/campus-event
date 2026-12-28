@@ -48,8 +48,6 @@ export interface SeatMapProps {
 
 export const SEAT_MAP_LABEL = 'نقشه صندلی‌ها';
 export const SEAT_MAP_STAGE_LABEL = 'صحنه';
-export const SEAT_MAP_HINT =
-  'با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با Enter یا Space انتخاب کنید.';
 
 /** Legend rows (order matches the visual swatches in components.css). */
 export const SEAT_MAP_LEGEND = [
@@ -289,7 +287,10 @@ export function SeatMap({
       </div>
 
       <p className="seat-map__foot">
-        <span className="seat-map__hint">{SEAT_MAP_HINT}</span>
+        <span className="seat-map__hint">
+          با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با <kbd dir="ltr">Enter</kbd> یا{' '}
+          <kbd dir="ltr">Space</kbd> انتخاب کنید.
+        </span>
       </p>
     </div>
   );
