@@ -1,6 +1,6 @@
 # API latency report (C2)
 
-Generated: 2026-12-28T02:53:44.904Z by `scripts/perf/latency.ts (autocannon)`.
+Generated: 2026-12-28T15:35:31.217Z by `scripts/perf/latency.ts (autocannon)`.
 
 Machine: AMD Ryzen 5 PRO 5675U with Radeon Graphics (12 logical CPUs), 15 GB RAM, win32 10.0.28000 x64, Node v24.21.0.
 
@@ -10,14 +10,14 @@ Budgets (specs/001/spec.md NFR): read endpoints p95 <= 300 ms; hold create, chec
 
 | Endpoint | Budget p95 | Requests | RPS | p50 ms | p95 ms | p99 ms | mean ms | max ms | non-2xx | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `GET /api/health` | <= 300 ms | 99902 | 9990.4 | 4.7 | 6.8 | 9.3 | 5.0 | 35.4 | 0 | PASS |
-| `GET /api/events` | <= 300 ms | 25459 | 2315.0 | 20.5 | 27.5 | 30.1 | 21.6 | 43.2 | 0 | PASS |
-| `GET /api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e` | <= 300 ms | 24625 | 2239.0 | 21.2 | 28.6 | 32.6 | 22.3 | 46.4 | 0 | PASS |
-| `POST /api/holds` | <= 500 ms | 1000 | 165.8 | 68.8 | 92.5 | 119.0 | 69.2 | 130.2 | 0 | PASS |
-| `POST /api/holds/:id/checkout` | <= 500 ms | 1000 | 165.8 | 46.7 | 67.6 | 85.0 | 48.3 | 85.7 | 0 | PASS |
-| `POST /api/orders/:id/payment-attempts` | (500 ms, info) | 1000 | 165.8 | 51.6 | 87.2 | 95.7 | 55.9 | 98.1 | 0 | INFO (within budget: yes) |
-| `POST /api/orders/:id/payment-confirm` | <= 500 ms | 1000 | 165.8 | 78.9 | 107.1 | 119.3 | 79.2 | 131.3 | 0 | PASS |
-| `POST /api/auth/register (burst of 50)` | informational | 50 | 3.6 | 6690.6 | 12827.1 | 13369.9 | 6822.1 | 13369.9 | 0 | INFO (not gating) |
+| `GET /api/health` | <= 300 ms | 74404 | 6764.6 | 7.2 | 8.7 | 11.1 | 7.4 | 38.2 | 0 | PASS |
+| `GET /api/events` | <= 300 ms | 20284 | 1844.1 | 24.6 | 36.4 | 45.5 | 27.1 | 50.6 | 0 | PASS |
+| `GET /api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e` | <= 300 ms | 21442 | 1949.3 | 24.0 | 34.3 | 39.0 | 25.6 | 74.1 | 0 | PASS |
+| `POST /api/holds` | <= 500 ms | 1000 | 165.8 | 71.6 | 100.8 | 125.2 | 73.3 | 144.1 | 0 | PASS |
+| `POST /api/holds/:id/checkout` | <= 500 ms | 1000 | 165.8 | 50.9 | 72.0 | 84.8 | 52.4 | 87.2 | 0 | PASS |
+| `POST /api/orders/:id/payment-attempts` | (500 ms, info) | 1000 | 165.8 | 55.7 | 80.5 | 101.0 | 58.6 | 107.6 | 0 | INFO (within budget: yes) |
+| `POST /api/orders/:id/payment-confirm` | <= 500 ms | 1000 | 165.8 | 81.8 | 123.0 | 139.6 | 85.6 | 145.1 | 0 | PASS |
+| `POST /api/auth/register (burst of 50)` | informational | 50 | 3.6 | 7014.2 | 13343.8 | 13895.5 | 7124.0 | 13895.5 | 0 | INFO (not gating) |
 
 Overall: **PASS** (gating scenarios only).
 

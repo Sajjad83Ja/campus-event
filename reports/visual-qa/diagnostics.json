@@ -1,0 +1,491 @@
+{
+  "generatedAt": "2026-12-28T15:42:44.436Z",
+  "pages": [
+    {
+      "viewport": "desktop",
+      "page": "01-events-list",
+      "url": "/",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "رویدادهای پیشِ رو",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "02-event-detail-seat-map",
+      "url": "/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "همایش هوش مصنوعی و آینده آموزش",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "03-login",
+      "url": "/login",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "ورود به حساب",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "04-register",
+      "url": "/register",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "ثبت‌نام",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "12-not-found-404",
+      "url": "/this-page-does-not-exist",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "این صفحه پیدا نشد",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "05-checkout",
+      "url": "/checkout/07236340-2fb6-4365-9327-966edf4a35fc",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "تأیید رزرو",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "06-gateway",
+      "url": "/payment/52d6edf8-b0b8-4081-9e11-2a77455ac21f",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "درگاه پرداخت",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [
+        {
+          "token": "1",
+          "context": "به شکل ماه/سال؛ مثلاً 12/34."
+        }
+      ],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "07-payment-result-success",
+      "url": "/payment/52d6edf8-b0b8-4081-9e11-2a77455ac21f/result",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "نتیجه پرداخت",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "08-my-tickets",
+      "url": "/tickets",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "بلیت‌های من",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "11-forbidden-403",
+      "url": "/admin/events",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "دسترسی مجاز نیست",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "09-admin-events",
+      "url": "/admin/events",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "پنل مدیریت — رویدادها",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "page": "10-admin-reservations",
+      "url": "/admin/reservations",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "رزروها",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "01-events-list",
+      "url": "/",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "رویدادهای پیشِ رو",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "02-event-detail-seat-map",
+      "url": "/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "همایش هوش مصنوعی و آینده آموزش",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "03-login",
+      "url": "/login",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "ورود به حساب",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "04-register",
+      "url": "/register",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "ثبت‌نام",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "12-not-found-404",
+      "url": "/this-page-does-not-exist",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "این صفحه پیدا نشد",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "05-checkout",
+      "url": "/checkout/154bacd1-f5bb-4ccd-966d-1a284bc2950f",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "تأیید رزرو",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "06-gateway",
+      "url": "/payment/341528cd-4887-4f61-84bd-6938008d1654",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "درگاه پرداخت",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [
+        {
+          "token": "1",
+          "context": "به شکل ماه/سال؛ مثلاً 12/34."
+        }
+      ],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "07-payment-result-success",
+      "url": "/payment/341528cd-4887-4f61-84bd-6938008d1654/result",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "نتیجه پرداخت",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "08-my-tickets",
+      "url": "/tickets",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "بلیت‌های من",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "11-forbidden-403",
+      "url": "/admin/events",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "دسترسی مجاز نیست",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "09-admin-events",
+      "url": "/admin/events",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "پنل مدیریت — رویدادها",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": -123,
+          "right": 344,
+          "text": "رویدادشروعوضعیتصندلی‌هادرآمد شبیه‌سازی‌شدهعملیات"
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": -56,
+          "right": 77,
+          "text": "درآمد شبیه‌سازی‌شده"
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": -123,
+          "right": -56,
+          "text": "عملیات"
+        }
+      ],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "page": "10-admin-reservations",
+      "url": "/admin/reservations",
+      "title": "رویداد کالج",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "رزروها",
+      "viewportWidth": 360,
+      "scrollWidth": 360,
+      "overflowX": 0,
+      "offenders": [
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": -155,
+          "right": 344,
+          "text": "دانشجورویدادصندلی‌هامبلغوضعیتزمان ثبتزمان پرداخت"
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": -61,
+          "right": 14,
+          "text": "زمان ثبت"
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": -155,
+          "right": -61,
+          "text": "زمان پرداخت"
+        }
+      ],
+      "latinWords": [],
+      "latinDigits": [],
+      "consoleErrors": [
+        "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    }
+  ]
+}

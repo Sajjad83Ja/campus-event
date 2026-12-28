@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T13:25:54.256Z",
+  "generatedAt": "2026-12-28T15:33:43.643Z",
   "tool": "scripts/perf/lighthouse.mjs",
   "lighthouse": "13.9.1",
   "preset": "mobile",
@@ -16,71 +16,7 @@
     {
       "id": "home",
       "path": "/",
-      "url": "http://localhost:62833/",
-      "scores": {
-        "performance": 99,
-        "accessibility": 100,
-        "best-practices": 96,
-        "seo": 100
-      },
-      "metrics": {
-        "lcpMs": 1587,
-        "cls": 0,
-        "tbtMs": 32,
-        "fcpMs": 1587,
-        "speedIndexMs": 1587
-      },
-      "checks": {
-        "performance": true,
-        "accessibility": true,
-        "largestContentfulPaint": true,
-        "cumulativeLayoutShift": true
-      },
-      "pass": true,
-      "failingA11yAudits": [],
-      "runtimeError": null,
-      "lighthouseVersion": "13.9.1",
-      "finalUrl": "http://localhost:62833/",
-      "fetchTime": "2026-12-28T13:25:30.828Z",
-      "jsonReport": "reports/perf/lighthouse/home.report.json",
-      "htmlReport": "reports/perf/lighthouse/home.report.html"
-    },
-    {
-      "id": "login",
-      "path": "/login",
-      "url": "http://localhost:62833/login",
-      "scores": {
-        "performance": 99,
-        "accessibility": 100,
-        "best-practices": 96,
-        "seo": 100
-      },
-      "metrics": {
-        "lcpMs": 1576,
-        "cls": 0,
-        "tbtMs": 8,
-        "fcpMs": 1576,
-        "speedIndexMs": 1576
-      },
-      "checks": {
-        "performance": true,
-        "accessibility": true,
-        "largestContentfulPaint": true,
-        "cumulativeLayoutShift": true
-      },
-      "pass": true,
-      "failingA11yAudits": [],
-      "runtimeError": null,
-      "lighthouseVersion": "13.9.1",
-      "finalUrl": "http://localhost:62833/login",
-      "fetchTime": "2026-12-28T13:25:37.368Z",
-      "jsonReport": "reports/perf/lighthouse/login.report.json",
-      "htmlReport": "reports/perf/lighthouse/login.report.html"
-    },
-    {
-      "id": "register",
-      "path": "/register",
-      "url": "http://localhost:62833/register",
+      "url": "http://localhost:58021/",
       "scores": {
         "performance": 100,
         "accessibility": 100,
@@ -88,11 +24,11 @@
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 761,
+        "lcpMs": 765,
         "cls": 0,
-        "tbtMs": 20,
-        "fcpMs": 761,
-        "speedIndexMs": 910
+        "tbtMs": 9,
+        "fcpMs": 765,
+        "speedIndexMs": 765
       },
       "checks": {
         "performance": true,
@@ -104,43 +40,107 @@
       "failingA11yAudits": [],
       "runtimeError": null,
       "lighthouseVersion": "13.9.1",
-      "finalUrl": "http://localhost:62833/register",
-      "fetchTime": "2026-12-28T13:25:43.297Z",
+      "finalUrl": "http://localhost:58021/",
+      "fetchTime": "2026-12-28T15:33:20.239Z",
+      "jsonReport": "reports/perf/lighthouse/home.report.json",
+      "htmlReport": "reports/perf/lighthouse/home.report.html"
+    },
+    {
+      "id": "login",
+      "path": "/login",
+      "url": "http://localhost:58021/login",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "lcpMs": 759,
+        "cls": 0,
+        "tbtMs": 10,
+        "fcpMs": 759,
+        "speedIndexMs": 759
+      },
+      "checks": {
+        "performance": true,
+        "accessibility": true,
+        "largestContentfulPaint": true,
+        "cumulativeLayoutShift": true
+      },
+      "pass": true,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:58021/login",
+      "fetchTime": "2026-12-28T15:33:26.651Z",
+      "jsonReport": "reports/perf/lighthouse/login.report.json",
+      "htmlReport": "reports/perf/lighthouse/login.report.html"
+    },
+    {
+      "id": "register",
+      "path": "/register",
+      "url": "http://localhost:58021/register",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "lcpMs": 756,
+        "cls": 0,
+        "tbtMs": 31,
+        "fcpMs": 756,
+        "speedIndexMs": 756
+      },
+      "checks": {
+        "performance": true,
+        "accessibility": true,
+        "largestContentfulPaint": true,
+        "cumulativeLayoutShift": true
+      },
+      "pass": true,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:58021/register",
+      "fetchTime": "2026-12-28T15:33:32.656Z",
       "jsonReport": "reports/perf/lighthouse/register.report.json",
       "htmlReport": "reports/perf/lighthouse/register.report.html"
     },
     {
       "id": "event-detail",
       "path": "/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
-      "url": "http://localhost:62833/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "url": "http://localhost:58021/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
       "scores": {
-        "performance": 96,
+        "performance": 100,
         "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 2658,
+        "lcpMs": 760,
         "cls": 0,
-        "tbtMs": 87,
-        "fcpMs": 761,
-        "speedIndexMs": 761
+        "tbtMs": 14,
+        "fcpMs": 760,
+        "speedIndexMs": 760
       },
       "checks": {
         "performance": true,
         "accessibility": true,
-        "largestContentfulPaint": false,
+        "largestContentfulPaint": true,
         "cumulativeLayoutShift": true
       },
-      "pass": false,
+      "pass": true,
       "failingA11yAudits": [],
       "runtimeError": null,
       "lighthouseVersion": "13.9.1",
-      "finalUrl": "http://localhost:62833/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
-      "fetchTime": "2026-12-28T13:25:49.320Z",
+      "finalUrl": "http://localhost:58021/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "fetchTime": "2026-12-28T15:33:38.681Z",
       "jsonReport": "reports/perf/lighthouse/event-detail.report.json",
       "htmlReport": "reports/perf/lighthouse/event-detail.report.html"
     }
   ],
-  "pass": false
+  "pass": true
 }

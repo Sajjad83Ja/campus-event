@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T02:53:44.904Z",
+  "generatedAt": "2026-12-28T15:35:31.217Z",
   "tool": "scripts/perf/latency.ts (autocannon)",
   "node": "v24.21.0",
   "machine": {
@@ -33,18 +33,18 @@
       "method": "GET",
       "path": "/api/health",
       "connections": 50,
-      "requests": 99902,
-      "durationSeconds": 10.02,
-      "rps": 9990.4,
+      "requests": 74404,
+      "durationSeconds": 11.02,
+      "rps": 6764.6,
       "latencyMs": {
-        "mean": 5,
-        "p50": 4.65,
-        "p95": 6.81,
-        "p99": 9.32,
-        "max": 35.39
+        "mean": 7.39,
+        "p50": 7.19,
+        "p95": 8.67,
+        "p99": 11.14,
+        "max": 38.23
       },
       "statusCodes": {
-        "200": 99902
+        "200": 74404
       },
       "non2xx": 0,
       "errors": 0,
@@ -61,18 +61,18 @@
       "method": "GET",
       "path": "/api/events",
       "connections": 50,
-      "requests": 25459,
+      "requests": 20284,
       "durationSeconds": 11.01,
-      "rps": 2315,
+      "rps": 1844.1,
       "latencyMs": {
-        "mean": 21.58,
-        "p50": 20.51,
-        "p95": 27.54,
-        "p99": 30.13,
-        "max": 43.23
+        "mean": 27.09,
+        "p50": 24.59,
+        "p95": 36.39,
+        "p99": 45.51,
+        "max": 50.6
       },
       "statusCodes": {
-        "200": 25459
+        "200": 20284
       },
       "non2xx": 0,
       "errors": 0,
@@ -89,18 +89,18 @@
       "method": "GET",
       "path": "/api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
       "connections": 50,
-      "requests": 24625,
+      "requests": 21442,
       "durationSeconds": 11.01,
-      "rps": 2239,
+      "rps": 1949.3,
       "latencyMs": {
-        "mean": 22.31,
-        "p50": 21.23,
-        "p95": 28.63,
-        "p99": 32.58,
-        "max": 46.35
+        "mean": 25.62,
+        "p50": 23.97,
+        "p95": 34.26,
+        "p99": 38.99,
+        "max": 74.09
       },
       "statusCodes": {
-        "200": 24625
+        "200": 21442
       },
       "non2xx": 0,
       "errors": 0,
@@ -121,11 +121,11 @@
       "durationSeconds": 6.03,
       "rps": 165.8,
       "latencyMs": {
-        "mean": 69.23,
-        "p50": 68.83,
-        "p95": 92.53,
-        "p99": 118.99,
-        "max": 130.2
+        "mean": 73.33,
+        "p50": 71.6,
+        "p95": 100.76,
+        "p99": 125.17,
+        "max": 144.07
       },
       "statusCodes": {
         "201": 1000
@@ -149,11 +149,11 @@
       "durationSeconds": 6.03,
       "rps": 165.8,
       "latencyMs": {
-        "mean": 48.25,
-        "p50": 46.73,
-        "p95": 67.61,
-        "p99": 84.99,
-        "max": 85.7
+        "mean": 52.42,
+        "p50": 50.92,
+        "p95": 71.96,
+        "p99": 84.75,
+        "max": 87.19
       },
       "statusCodes": {
         "201": 1000
@@ -177,11 +177,11 @@
       "durationSeconds": 6.03,
       "rps": 165.8,
       "latencyMs": {
-        "mean": 55.86,
-        "p50": 51.6,
-        "p95": 87.21,
-        "p99": 95.65,
-        "max": 98.14
+        "mean": 58.58,
+        "p50": 55.67,
+        "p95": 80.55,
+        "p99": 101.01,
+        "max": 107.62
       },
       "statusCodes": {
         "201": 1000
@@ -205,11 +205,11 @@
       "durationSeconds": 6.03,
       "rps": 165.8,
       "latencyMs": {
-        "mean": 79.16,
-        "p50": 78.91,
-        "p95": 107.14,
-        "p99": 119.34,
-        "max": 131.29
+        "mean": 85.56,
+        "p50": 81.83,
+        "p95": 122.95,
+        "p99": 139.62,
+        "max": 145.12
       },
       "statusCodes": {
         "200": 1000
@@ -230,14 +230,14 @@
       "path": "/api/auth/register",
       "connections": 50,
       "requests": 50,
-      "durationSeconds": 14.14,
+      "durationSeconds": 14.15,
       "rps": 3.6,
       "latencyMs": {
-        "mean": 6822.11,
-        "p50": 6690.65,
-        "p95": 12827.07,
-        "p99": 13369.9,
-        "max": 13369.9
+        "mean": 7123.96,
+        "p50": 7014.2,
+        "p95": 13343.84,
+        "p99": 13895.49,
+        "max": 13895.49
       },
       "statusCodes": {
         "201": 50

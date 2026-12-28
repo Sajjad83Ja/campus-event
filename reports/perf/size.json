@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T13:25:11.445Z",
+  "generatedAt": "2026-12-28T15:34:26.041Z",
   "tool": "scripts/perf/check-size.mjs",
   "node": "v24.21.0",
   "budget": {
@@ -10,74 +10,74 @@
   "initialJs": {
     "files": [
       {
-        "path": "assets/index-BLfvNKzz.js",
-        "rawBytes": 433338,
-        "gzipBytes": 132065
+        "path": "assets/index-C_SSPj1Z.js",
+        "rawBytes": 433883,
+        "gzipBytes": 132221
       }
     ],
-    "rawBytes": 433338,
-    "gzipBytes": 132065,
-    "gzipKb": 129,
+    "rawBytes": 433883,
+    "gzipBytes": 132221,
+    "gzipKb": 129.1,
     "percentOfBudget": 51.6,
     "pass": true
   },
   "initialCss": {
     "files": [
       {
-        "path": "assets/index-D9BESBxJ.css",
-        "rawBytes": 59445,
-        "gzipBytes": 10645
+        "path": "assets/index-7zm5p0nQ.css",
+        "rawBytes": 59525,
+        "gzipBytes": 10670
       }
     ],
-    "rawBytes": 59445,
-    "gzipBytes": 10645,
+    "rawBytes": 59525,
+    "gzipBytes": 10670,
     "gzipKb": 10.4,
     "informational": true
   },
   "lazyJs": {
     "files": [
       {
-        "path": "assets/admin-DpEXixp4.js",
+        "path": "assets/admin-B1k7ZNko.js",
         "rawBytes": 11516,
-        "gzipBytes": 3738
+        "gzipBytes": 3740
       },
       {
-        "path": "assets/AdminAlert-BGKJKSlC.js",
+        "path": "assets/AdminAlert-DD9wZPlD.js",
         "rawBytes": 322,
         "gzipBytes": 258
       },
       {
-        "path": "assets/AdminEventEditPage-DUcxF4VY.js",
+        "path": "assets/AdminEventEditPage-DfAh5oBn.js",
         "rawBytes": 6779,
         "gzipBytes": 2667
       },
       {
-        "path": "assets/AdminEventNewPage-CV4Z2ji4.js",
+        "path": "assets/AdminEventNewPage-C0wrVRNL.js",
         "rawBytes": 4022,
-        "gzipBytes": 1700
+        "gzipBytes": 1702
       },
       {
-        "path": "assets/AdminEventsPage-C581_a13.js",
+        "path": "assets/AdminEventsPage-JWotXK1X.js",
         "rawBytes": 8674,
-        "gzipBytes": 3233
+        "gzipBytes": 3228
       },
       {
-        "path": "assets/AdminReservationsPage-CILGxe6q.js",
+        "path": "assets/AdminReservationsPage-1rBvvjlT.js",
         "rawBytes": 6633,
-        "gzipBytes": 2264
+        "gzipBytes": 2266
       },
       {
-        "path": "assets/AdminSeatStats-DZRUYSCS.js",
+        "path": "assets/AdminSeatStats-zMNDXG8o.js",
         "rawBytes": 585,
         "gzipBytes": 246
       },
       {
-        "path": "assets/CheckoutPage-DOLSBNHq.js",
+        "path": "assets/CheckoutPage-3gbfauaK.js",
         "rawBytes": 12238,
-        "gzipBytes": 3915
+        "gzipBytes": 3912
       },
       {
-        "path": "assets/Countdown-BET5lGqc.js",
+        "path": "assets/Countdown-DSe4FshS.js",
         "rawBytes": 3465,
         "gzipBytes": 1431
       },
@@ -87,38 +87,38 @@
         "gzipBytes": 1306
       },
       {
-        "path": "assets/EventDetailsFields-BTZWRgnm.js",
+        "path": "assets/EventDetailsFields-PnEXPQbh.js",
         "rawBytes": 13112,
-        "gzipBytes": 3935
+        "gzipBytes": 3936
       },
       {
-        "path": "assets/PaymentPage-BiNxnM16.js",
+        "path": "assets/PaymentPage-Cui2OV8S.js",
         "rawBytes": 17684,
-        "gzipBytes": 5937
+        "gzipBytes": 5935
       },
       {
-        "path": "assets/PaymentResultPage-Bk_Q6RWi.js",
+        "path": "assets/PaymentResultPage-Bd4EfyW5.js",
         "rawBytes": 8898,
         "gzipBytes": 3077
       },
       {
-        "path": "assets/TicketsPage-Ku8FubGq.js",
+        "path": "assets/TicketsPage-BaxwzGft.js",
         "rawBytes": 6387,
         "gzipBytes": 2549
       },
       {
-        "path": "assets/urlState-DZC-7nZH.js",
+        "path": "assets/urlState-DrQOzxTh.js",
         "rawBytes": 707,
-        "gzipBytes": 373
+        "gzipBytes": 374
       }
     ],
     "rawBytes": 103611,
-    "gzipBytes": 36629,
+    "gzipBytes": 36627,
     "gzipKb": 35.8,
     "informational": true
   },
   "secretScan": {
-    "filesScanned": 23,
+    "filesScanned": 24,
     "patternRules": [
       "ADMIN_PASSWORD",
       "DATABASE_PATH",
