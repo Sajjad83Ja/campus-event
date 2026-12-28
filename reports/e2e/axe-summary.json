@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-28T08:00:03.253Z",
+  "standard": "WCAG 2.2 AA (axe tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa)",
+  "failureThreshold": "serious and critical violations fail the scan; moderate/minor are reported for triage",
+  "totals": {
+    "scans": 25,
+    "scansWithBlocking": 0,
+    "scansWithTriage": 0,
+    "blockingViolations": 0,
+    "triageViolations": 0
+  },
+  "blocking": [],
+  "triage": [],
+  "scans": [
+    {
+      "name": "events-list",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "event-detail-seat-map",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 2
+    },
+    {
+      "name": "login",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/login",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "register",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/register",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "register-validation-errors",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/register",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "not-found-404",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/this-route-does-not-exist",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "event-not-found",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/events/27ad3319-fb90-4fe2-8f04-27ee5bf6ff42",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 0
+    },
+    {
+      "name": "tickets-empty",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/tickets",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "checkout",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/checkout/27b67332-a6e4-4620-bbef-ee50a29f8e78",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "gateway",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/payment/835f144e-5fda-4a5e-adcb-2bc9da7e5bdf",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 2
+    },
+    {
+      "name": "result-cancelled",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/payment/835f144e-5fda-4a5e-adcb-2bc9da7e5bdf/result",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "forbidden-403",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "events-list-error",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "events-list-empty",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "tickets-error",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/tickets",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "result-declined",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/payment/672e7b98-d25f-467a-8c32-0539b3769f3d/result",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "result-success",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/payment/8fc220e0-8283-4798-bba9-76b7c0b727d4/result",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "tickets-with-ticket",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/tickets",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 2
+    },
+    {
+      "name": "admin-events-list",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "admin-event-new",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events/new",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "admin-event-new-validation-errors",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events/new",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "admin-event-edit",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e/edit",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "admin-event-cancel-dialog",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/events",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "admin-reservations",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4311/admin/reservations",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    },
+    {
+      "name": "result-timeout",
+      "project": "chromium",
+      "browser": "chromium",
+      "url": "http://localhost:4312/payment/df8d0335-534f-40e2-8522-ef9be921b43a/result",
+      "seriousCritical": [],
+      "moderateMinor": [],
+      "incomplete": 1
+    }
+  ]
+}

@@ -1,0 +1,553 @@
+{
+  "generatedAt": "2026-12-28T08:00:03.253Z",
+  "startedAt": "2026-12-28T07:58:13.939Z",
+  "finishedAt": "2026-12-28T08:00:03.253Z",
+  "durationMs": 121067,
+  "status": "passed",
+  "totals": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "projects": {
+    "chromium": {
+      "browser": "chromium",
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "timedOut": 0,
+      "interrupted": 0,
+      "durationMs": 108048
+    }
+  },
+  "smokeProjects": {
+    "enabled": false,
+    "optInFlag": "E2E_SMOKE=1",
+    "requires": "npx playwright install firefox webkit",
+    "projects": [
+      {
+        "name": "firefox-smoke",
+        "browser": "firefox",
+        "registered": false,
+        "status": "skipped (opt-in)"
+      },
+      {
+        "name": "webkit-smoke",
+        "browser": "webkit",
+        "registered": false,
+        "status": "skipped (opt-in)"
+      }
+    ],
+    "note": "Smoke projects (firefox, webkit) are opt-in via E2E_SMOKE=1 and require `npx playwright install firefox webkit`; the committed evidence is the Chromium run."
+  },
+  "testFiles": [
+    "tests/e2e/admin-authz.spec.ts",
+    "tests/e2e/admin-cancel-refund.spec.ts",
+    "tests/e2e/admin.spec.ts",
+    "tests/e2e/auth-redirects.spec.ts",
+    "tests/e2e/axe.spec.ts",
+    "tests/e2e/forms-validation.spec.ts",
+    "tests/e2e/guest-browse.spec.ts",
+    "tests/e2e/happy-path.spec.ts",
+    "tests/e2e/hold-expiry.spec.ts",
+    "tests/e2e/keyboard-journey.spec.ts",
+    "tests/e2e/offline-resilience.spec.ts",
+    "tests/e2e/payment-outcomes.spec.ts",
+    "tests/e2e/persian-rtl.spec.ts",
+    "tests/e2e/reduced-motion.spec.ts",
+    "tests/e2e/seat-map-keyboard.spec.ts",
+    "tests/e2e/timeout-card.spec.ts"
+  ],
+  "tests": [
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R42 @R56 guest is redirected to login with next and the admin API answers 401",
+      "file": "tests/e2e/admin-authz.spec.ts",
+      "line": 12,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 653,
+      "retry": 0,
+      "tags": [
+        "@R42",
+        "@R56"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R42 @R56 student sees the Persian 403 page on admin routes and the admin API answers 403",
+      "file": "tests/e2e/admin-authz.spec.ts",
+      "line": 26,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1692,
+      "retry": 0,
+      "tags": [
+        "@R42",
+        "@R56"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R42 @R38 admin reaches every admin page (200) and the admin API answers 200",
+      "file": "tests/e2e/admin-authz.spec.ts",
+      "line": 52,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1884,
+      "retry": 0,
+      "tags": [
+        "@R42",
+        "@R38"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R40 @R36 @R49 @R38 @R26 @R34 admin creates a published event, a student pays, admin cancels it, and the student sees the refunded ticket",
+      "file": "tests/e2e/admin-cancel-refund.spec.ts",
+      "line": 28,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5227,
+      "retry": 0,
+      "tags": [
+        "@R40",
+        "@R36",
+        "@R49",
+        "@R38",
+        "@R26",
+        "@R34"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R38 @R39 @R40 @R50 @R51 admin creates an event, edits its title and price, then cancels it with confirmation",
+      "file": "tests/e2e/admin.spec.ts",
+      "line": 25,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3936,
+      "retry": 0,
+      "tags": [
+        "@R38",
+        "@R39",
+        "@R40",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R41 @R38 @R50 @R51 admin filters reservations by event and order status, including the empty filtered state",
+      "file": "tests/e2e/admin.spec.ts",
+      "line": 121,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2721,
+      "retry": 0,
+      "tags": [
+        "@R41",
+        "@R38",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R56 @R9 a 401 while paying redirects to login with next, returns to checkout after login, and unknown routes show the Persian 404",
+      "file": "tests/e2e/auth-redirects.spec.ts",
+      "line": 18,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2292,
+      "retry": 0,
+      "tags": [
+        "@R56",
+        "@R9"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R49 @R52 @R53 @R54 @R58 public routes: event list, seat map, login, register, 404 and missing event",
+      "file": "tests/e2e/axe.spec.ts",
+      "line": 30,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 8147,
+      "retry": 0,
+      "tags": [
+        "@R49",
+        "@R52",
+        "@R53",
+        "@R54",
+        "@R58"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R49 @R52 @R53 @R54 @R56 student states: empty tickets, checkout, gateway, cancelled result, 403, error and empty states",
+      "file": "tests/e2e/axe.spec.ts",
+      "line": 71,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 15065,
+      "retry": 0,
+      "tags": [
+        "@R49",
+        "@R52",
+        "@R53",
+        "@R54",
+        "@R56"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R26 @R27 @R29 @R49 @R52 payment results and issued tickets: declined, success, tickets list",
+      "file": "tests/e2e/axe.spec.ts",
+      "line": 145,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4387,
+      "retry": 0,
+      "tags": [
+        "@R26",
+        "@R27",
+        "@R29",
+        "@R49",
+        "@R52"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R38 @R39 @R40 @R41 @R49 @R52 admin routes: events list, new event, edit event, cancel dialog, reservations",
+      "file": "tests/e2e/axe.spec.ts",
+      "line": 179,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 9768,
+      "retry": 0,
+      "tags": [
+        "@R38",
+        "@R39",
+        "@R40",
+        "@R41",
+        "@R49",
+        "@R52"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R53 @R54 empty registration submit shows a focused alert summary at the top, invalid fields with described-by errors, a working password toggle and no CAPTCHA",
+      "file": "tests/e2e/forms-validation.spec.ts",
+      "line": 25,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 703,
+      "retry": 0,
+      "tags": [
+        "@R53",
+        "@R54"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R53 @R3 empty login submit shows the error summary and wrong credentials show the Persian invalid-credentials alert",
+      "file": "tests/e2e/forms-validation.spec.ts",
+      "line": 104,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 804,
+      "retry": 0,
+      "tags": [
+        "@R53",
+        "@R3"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@smoke @R10 @R49 @R50 @R51 guest sees the published programme in a Persian RTL shell with Persian prices and Jalali dates",
+      "file": "tests/e2e/guest-browse.spec.ts",
+      "line": 13,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 382,
+      "retry": 0,
+      "tags": [
+        "@smoke",
+        "@R10",
+        "@R49",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R10 @R11 @R50 @R51 search, Persian-digit and Latin-digit date ranges filter the list; unknown query shows the empty state",
+      "file": "tests/e2e/guest-browse.spec.ts",
+      "line": 46,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 923,
+      "retry": 0,
+      "tags": [
+        "@R10",
+        "@R11",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@smoke @R10 @R51 guest opens an event detail page and sees the seat map legend and Jalali schedule",
+      "file": "tests/e2e/guest-browse.spec.ts",
+      "line": 102,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 418,
+      "retry": 0,
+      "tags": [
+        "@smoke",
+        "@R10",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@smoke @R1 @R15 @R23 @R24 @R26 @R34 @R50 @R52 register, hold two seats, pay 240,000 Toman with the success card, receive two tickets and see them in My tickets",
+      "file": "tests/e2e/happy-path.spec.ts",
+      "line": 22,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2083,
+      "retry": 0,
+      "tags": [
+        "@smoke",
+        "@R1",
+        "@R15",
+        "@R23",
+        "@R24",
+        "@R26",
+        "@R34",
+        "@R50",
+        "@R52"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R55 @R19 checkout countdown expires into the Persian alert and the seats return to the seat map",
+      "file": "tests/e2e/hold-expiry.spec.ts",
+      "line": 21,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 7267,
+      "retry": 0,
+      "tags": [
+        "@R55",
+        "@R19"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R1 @R15 @R23 @R24 @R26 @R34 @R52 @R53 keyboard-only student journey: register, browse, pick a seat, hold, pay and open My tickets",
+      "file": "tests/e2e/keyboard-journey.spec.ts",
+      "line": 24,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1841,
+      "retry": 0,
+      "tags": [
+        "@R1",
+        "@R15",
+        "@R23",
+        "@R24",
+        "@R26",
+        "@R34",
+        "@R52",
+        "@R53"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R38 @R39 @R40 @R41 @R42 @R52 @R53 keyboard-only admin journey: log in, create an event, edit it, then cancel it through the dialog",
+      "file": "tests/e2e/keyboard-journey.spec.ts",
+      "line": 132,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2251,
+      "retry": 0,
+      "tags": [
+        "@R38",
+        "@R39",
+        "@R40",
+        "@R41",
+        "@R42",
+        "@R52",
+        "@R53"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R56 @R49 unreachable API shows Persian error states with retry on the event list, seat map and My tickets, and each recovers",
+      "file": "tests/e2e/offline-resilience.spec.ts",
+      "line": 11,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 11734,
+      "retry": 0,
+      "tags": [
+        "@R56",
+        "@R49"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R56 @R49 empty API responses render the Persian empty states for the event list and My tickets",
+      "file": "tests/e2e/offline-resilience.spec.ts",
+      "line": 64,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 882,
+      "retry": 0,
+      "tags": [
+        "@R56",
+        "@R49"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R27 @R29 @R50 declined card shows the failed result page, issues no ticket and releases the seats",
+      "file": "tests/e2e/payment-outcomes.spec.ts",
+      "line": 22,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1882,
+      "retry": 0,
+      "tags": [
+        "@R27",
+        "@R29",
+        "@R50"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R28 @R29 @R50 cancelling on the gateway shows the cancelled result page, issues no ticket and releases the seats",
+      "file": "tests/e2e/payment-outcomes.spec.ts",
+      "line": 62,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1717,
+      "retry": 0,
+      "tags": [
+        "@R28",
+        "@R29",
+        "@R50"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R49 @R50 @R51 public, student and error pages are Persian RTL with Persian digits, Jalali dates and ISO UTC behind the API",
+      "file": "tests/e2e/persian-rtl.spec.ts",
+      "line": 23,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5852,
+      "retry": 0,
+      "tags": [
+        "@R49",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R49 @R50 @R51 admin pages are Persian RTL with Persian digits and Jalali dates",
+      "file": "tests/e2e/persian-rtl.spec.ts",
+      "line": 108,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5880,
+      "retry": 0,
+      "tags": [
+        "@R49",
+        "@R50",
+        "@R51"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R58 reduce disables transitions/animations and smooth scrolling across events, seat map and admin",
+      "file": "tests/e2e/reduced-motion.spec.ts",
+      "line": 43,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1470,
+      "retry": 0,
+      "tags": [
+        "@R58"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R52 @R50 @R15 seats expose the documented accessible names, sizes, roving focus, arrow navigation, toggle keys and held state",
+      "file": "tests/e2e/seat-map-keyboard.spec.ts",
+      "line": 20,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1271,
+      "retry": 0,
+      "tags": [
+        "@R52",
+        "@R50",
+        "@R15"
+      ]
+    },
+    {
+      "project": "chromium",
+      "browser": "chromium",
+      "title": "@R29 @R27 @R50 timeout card shows the Persian gateway-timeout result page and releases the seats",
+      "file": "tests/e2e/timeout-card.spec.ts",
+      "line": 26,
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4916,
+      "retry": 0,
+      "tags": [
+        "@R29",
+        "@R27",
+        "@R50"
+      ]
+    }
+  ]
+}

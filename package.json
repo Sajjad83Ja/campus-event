@@ -21,12 +21,15 @@
     "size": "node scripts/perf/check-size.mjs",
     "perf:lighthouse": "node scripts/perf/lighthouse.mjs",
     "perf:latency": "node scripts/perf/latency.ts",
-    "traceability": "node scripts/check-traceability.mjs"
+    "traceability": "node scripts/check-traceability.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/autocannon": "^7.12.7",
     "@types/node": "^24.19.5",
     "autocannon": "^9.0.0",
