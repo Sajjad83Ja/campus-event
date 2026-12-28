@@ -2019,7 +2019,8 @@
   max-inline-size: 34rem;
 }
 
-/* Latin key caps inside the Persian hint stay LTR-isolated and read as small keycaps. */
+/* Key caps inside the Persian hint stay bidi-isolated and read as small keycaps.
+   DEF-01: the key names are Persian («اینتر»، «فاصله»), so no Latin face is requested. */
 .seat-map__hint kbd {
   font: inherit;
   font-weight: var(--fw-bold);

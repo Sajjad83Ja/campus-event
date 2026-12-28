@@ -564,6 +564,26 @@ describe('POST /api/holds — atomic claim @R15', () => {
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM holds')?.n).toBe(0);
     expect(seatStatusInDb(db, seatId)).toBe('available');
   });
+
+  it('@R15 admin caller (permission-matrix row 8): POST /api/holds creates a 201 hold owned by the admin', async () => {
+    const ctx = createContext();
+    const { db, app } = ctx;
+    const admin = await createAdmin(ctx);
+    const event = insertEvent(db);
+    const seat = seatByLabel(event, 'A-1');
+
+    const res = await withCsrf(request(app).post('/api/holds'), admin.sid, admin.csrf).send({
+      eventId: event.id,
+      seatIds: [seat.id],
+    });
+    expect(res.status).toBe(201);
+    const body = res.body as HoldBody;
+    expect(body.status).toBe('active');
+    expect(body.seats.map((s) => s.id)).toEqual([seat.id]);
+    expect(body.seats[0]?.status).toBe('held');
+    expect(db.get<{ user_id: string }>('SELECT user_id FROM holds WHERE id = ?', body.id)?.user_id).toBe(admin.id);
+    expect(seatStatusInDb(db, seat.id)).toBe('held');
+  });
 });
 
 // --- @R15 / @R18 event and seat guards ---

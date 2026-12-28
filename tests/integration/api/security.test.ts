@@ -320,6 +320,7 @@ describe('log redaction @R47', () => {
       'tok_live_redaction_check',
       'LeakPw!23',
       'LeakToken123',
+      'سارا محمدی',
       student.sid,
       student.csrf,
     ]) {
@@ -338,6 +339,7 @@ describe('log redaction @R47', () => {
       'tok_live_redaction_check',
       'LeakPw!23',
       'LeakToken123',
+      'سارا محمدی',
       student.sid,
       student.csrf,
     ]) {
@@ -352,10 +354,9 @@ describe('log redaction @R47', () => {
     const loggedError = errorEntry?.error as Record<string, unknown>;
     expect(loggedError.message).toContain(REDACTED);
     const cause = loggedError.cause as Record<string, unknown>;
-    for (const key of ['password', 'cardNumber', 'expiry', 'cvv2', 'token']) {
+    for (const key of ['password', 'cardNumber', 'expiry', 'cvv2', 'token', 'cardholderName']) {
       expect(cause[key], key).toBe(REDACTED);
     }
-    expect(cause.cardholderName).toBe('سارا محمدی');
   });
 });
 

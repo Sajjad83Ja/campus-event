@@ -130,20 +130,22 @@ describe('SeatMap semantics and labels (@R52)', () => {
     expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('isolates the Latin key names in the Persian hint as dir="ltr" <kbd> elements (@R49)', () => {
+  it('marks the Persian key names in the hint as plain <kbd> elements, with no Latin text (@R49)', () => {
     renderMap();
     const hint = document.querySelector('.seat-map__hint');
     expect(hint).not.toBeNull();
     const keys = Array.from(hint!.querySelectorAll('kbd'));
-    expect(keys.map((k) => k.textContent)).toEqual(['Enter', 'Space']);
-    for (const key of keys) expect(key).toHaveAttribute('dir', 'ltr');
-    // Only the <kbd dir="ltr"> key caps contain Latin words; the Persian prose stays clean.
-    const clone = hint!.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('kbd, [dir="ltr"], code').forEach((node) => node.remove());
-    expect(clone.textContent).not.toMatch(/[A-Za-z]{2,}/);
+    expect(keys.map((k) => k.textContent)).toEqual(['اینتر', 'فاصله']);
+    // Key names are Persian and stay in the RTL flow: no dir="ltr" isolation on the <kbd>
+    // elements or anywhere in the hint. This also keeps the event-detail page Latin-free so
+    // it never requests Vazirmatn-latin.woff2 (DEF-01).
+    for (const key of keys) expect(key).not.toHaveAttribute('dir');
+    expect(hint!.querySelectorAll('[dir]')).toHaveLength(0);
+    // The whole hint, key caps included, contains no Latin letters.
+    expect(hint!.textContent).not.toMatch(/[A-Za-z]/);
     // Visible text still reads as the original sentence.
     expect(hint!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با Enter یا Space انتخاب کنید.',
+      'با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با اینتر یا فاصله انتخاب کنید.',
     );
   });
 });

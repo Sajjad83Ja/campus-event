@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ERROR_MESSAGES } from '@shared/error-codes';
 import { VALIDATION_MESSAGES } from '@shared/schemas';
 import { createApp } from '../../../src/api/app';
+import { hashPassword } from '../../../src/api/auth/passwords';
 import { loadConfig, type Config } from '../../../src/api/config';
 import { openDatabase, tx, type Db } from '../../../src/api/db/connection';
 import { checkInvariants } from '../../../src/api/db/invariants';
@@ -25,7 +26,9 @@ import { createOrdersRouter } from '../../../src/api/modules/orders/routes';
 import { expireTimedOutAttemptsInTx } from '../../../src/api/modules/payments/timeout';
 import {
   ORIGIN,
+  loginViaApi,
   registerViaApi,
+  setCookieValue,
   withCsrf,
   type RegisteredStudent,
 } from '../auth/helpers';
@@ -246,7 +249,32 @@ function seatByLabel(event: EventFixture, label: string): { id: string; rowLabel
 
 // --- Request helpers ---
 
-function postHold(app: Express, who: RegisteredStudent, eventId: string, seatIds: string[]): request.Test {
+interface Actor {
+  sid: string;
+  csrf: string;
+}
+
+async function createAdmin(app: Express, db: Db, email = 'admin-payments@campus.edu'): Promise<Actor & { id: string }> {
+  const id = randomUUID();
+  const password = 'AdminPass1!';
+  db.run(
+    "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'admin', ?)",
+    id,
+    'مدیر آزمایشی',
+    email,
+    hashPassword(password, 4),
+    NOW_ISO,
+  );
+  const res = await loginViaApi(app, email, password);
+  const sid = setCookieValue(res, 'sid');
+  const csrf = setCookieValue(res, 'csrf');
+  if (res.status !== 200 || sid === undefined || csrf === undefined) {
+    throw new Error(`admin login failed: ${res.status} ${res.text}`);
+  }
+  return { sid, csrf, id };
+}
+
+function postHold(app: Express, who: Actor, eventId: string, seatIds: string[]): request.Test {
   return withCsrf(request(app).post('/api/holds'), who.sid, who.csrf).send({ eventId, seatIds });
 }
 
@@ -264,13 +292,13 @@ async function createOrderViaApi(
   return (checkout.body as { order: OrderBody }).order;
 }
 
-function attemptReq(app: Express, who: RegisteredStudent, orderId: string, body: unknown): request.Test {
+function attemptReq(app: Express, who: Actor, orderId: string, body: unknown): request.Test {
   return withCsrf(request(app).post(`/api/orders/${orderId}/payment-attempts`), who.sid, who.csrf).send(body as object);
 }
 
 function confirmReq(
   app: Express,
-  who: RegisteredStudent,
+  who: Actor,
   orderId: string,
   key: string | undefined,
   body: unknown,
@@ -280,7 +308,7 @@ function confirmReq(
   return req.send(body as object);
 }
 
-function cancelReq(app: Express, who: RegisteredStudent, orderId: string): request.Test {
+function cancelReq(app: Express, who: Actor, orderId: string): request.Test {
   return withCsrf(request(app).post(`/api/orders/${orderId}/payment-cancel`), who.sid, who.csrf);
 }
 
@@ -1640,6 +1668,57 @@ describe('orders/payments auth and validation @R32', () => {
     expect(reuse.status).toBe(200);
     expect(ticketsDb(db, orderA.id)).toHaveLength(1);
     expect(orderDb(db, orderB.id).status).toBe('pending_payment');
+    expectClean(db);
+  });
+});
+
+// --- permission-matrix admin caller (rows 14–16) ---
+
+describe('orders/payments admin caller (permission-matrix rows 14–16) @R32', () => {
+  it('@R32 admin caller: POST payment-attempts -> 201, POST payment-confirm -> 200, POST payment-cancel -> 200 on a student-owned order', async () => {
+    const ctx = createContext();
+    const { app, db } = ctx;
+    const owner = await registerViaApi(app);
+    const admin = await createAdmin(app, db);
+    const event = insertEvent(db);
+    const a1 = seatByLabel(event, 'A-1');
+    const a2 = seatByLabel(event, 'A-2');
+
+    // Row 14: admin creates an attempt on the owner's pending order -> 201.
+    const order = await createOrderViaApi(app, owner, event, [a1.id]);
+    const attemptRes = await attemptReq(app, admin, order.id, SUCCESS_CARD);
+    expect(attemptRes.status).toBe(201);
+    const attempt = attemptRes.body as AttemptBody;
+    expect(attempt.orderId).toBe(order.id);
+    expect(attempt.amountToman).toBe(order.totalToman);
+    expect(attemptDb(db, attempt.id).order_id).toBe(order.id);
+    expect(orderDb(db, order.id).status).toBe('pending_payment');
+
+    // Row 15: admin confirms the owner's order -> 200 paid; tickets belong to the order owner.
+    const confirmRes = await confirmReq(app, admin, order.id, randomUUID(), {
+      attemptId: attempt.id,
+      amountToman: order.totalToman,
+    });
+    expect(confirmRes.status).toBe(200);
+    const confirmBody = confirmRes.body as ConfirmBody;
+    expect(confirmBody.status).toBe('paid');
+    expect(confirmBody.tickets).toHaveLength(1);
+    expect(confirmBody.tickets?.[0]?.seatLabel).toBe('A-1');
+    const tickets = ticketsDb(db, order.id);
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0]?.user_id).toBe(owner.user.id);
+    expect(orderDb(db, order.id).status).toBe('paid');
+    expect(seatStatus(db, a1.id)).toBe('sold');
+
+    // Row 16: admin cancels another pending order of the owner -> 200 cancelled, seats freed.
+    const order2 = await createOrderViaApi(app, owner, event, [a2.id]);
+    const attempt2 = await createAttempt(app, owner, order2.id);
+    const cancelRes = await cancelReq(app, admin, order2.id);
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body).toEqual({ orderId: order2.id, status: 'cancelled' });
+    expect(orderDb(db, order2.id).status).toBe('cancelled');
+    expect(attemptDb(db, attempt2.id).status).toBe('cancelled');
+    expect(seatStatus(db, a2.id)).toBe('available');
     expectClean(db);
   });
 });

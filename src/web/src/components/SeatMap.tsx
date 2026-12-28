@@ -288,8 +288,8 @@ export function SeatMap({
 
       <p className="seat-map__foot">
         <span className="seat-map__hint">
-          با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با <kbd dir="ltr">Enter</kbd> یا{' '}
-          <kbd dir="ltr">Space</kbd> انتخاب کنید.
+          با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با <kbd>اینتر</kbd> یا <kbd>فاصله</kbd>{' '}
+          انتخاب کنید.
         </span>
       </p>
     </div>

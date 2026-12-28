@@ -31,8 +31,26 @@ test.describe('offline and empty states', () => {
     });
 
     // --- seat map (event detail) --------------------------------------------------------
+    // DEF-01: the event-detail HTML now inlines the event JSON as #event-preload, so a direct
+    // document load renders the seat map without any GET /api/events/:id call — even when API
+    // requests fail there is no blank screen (R56). The Persian error + retry state is still
+    // exercised on the client-side navigation path, which does fetch GET /api/events/:id.
     await page.route(eventsRoute, (route) => route.abort('failed'));
     await page.goto(`/events/${events.ai.id}`);
+    await expect(seatMap(page)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: TXT.eventAi, level: 1 })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: TXT.eventErrorTitle })).toHaveCount(0);
+
+    // Open the list (API restored), then navigate to the event inside the SPA with the events
+    // API unreachable: the detail view must show the Persian error message and a retry button.
+    await page.unroute(eventsRoute);
+    await page.goto('/');
+    await expect(page.getByRole('list', { name: TXT.eventsListLabel })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.route(eventsRoute, (route) => route.abort('failed'));
+    await page.locator(`a[href="/events/${events.ai.id}"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`/events/${events.ai.id}`));
     const detailAlert = page.getByRole('alert').filter({ hasText: TXT.eventErrorTitle });
     await expect(detailAlert).toBeVisible({ timeout: 25_000 });
     await expect(detailAlert).toContainText('اتصال به سرور برقرار نیست');
