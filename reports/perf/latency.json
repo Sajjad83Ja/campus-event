@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-12-28T00:51:34.813Z",
+  "tool": "scripts/perf/latency.ts (autocannon)",
+  "node": "v24.21.0",
+  "machine": {
+    "platform": "win32",
+    "release": "10.0.28000",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 5 PRO 5675U with Radeon Graphics",
+    "cpuCount": 12,
+    "totalMemoryMb": 15681
+  },
+  "target": "local production build: Express API (NODE_ENV=production) on a temp localhost port with a temp seeded SQLite database (IP_MAX_AUTH_PER_WINDOW=100000, HOLD_LIMIT=100)",
+  "budgets": {
+    "connections": 50,
+    "readP95Ms": 300,
+    "writeP95Ms": 500,
+    "readDurationSeconds": 10
+  },
+  "flow": {
+    "connections": 50,
+    "cyclesPerConnection": 20,
+    "cycles": 1000,
+    "fixtureUsers": 200,
+    "fixtureEvents": 2,
+    "seatsPerFixtureEvent": 500
+  },
+  "scenarios": [
+    {
+      "id": "read.health",
+      "group": "read",
+      "title": "GET /api/health",
+      "method": "GET",
+      "path": "/api/health",
+      "connections": 50,
+      "requests": 127897,
+      "durationSeconds": 10.01,
+      "rps": 12788.8,
+      "latencyMs": {
+        "mean": 3.91,
+        "p50": 3.74,
+        "p95": 4.64,
+        "p99": 5.97,
+        "max": 29.06
+      },
+      "statusCodes": {
+        "200": 127897
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 300,
+      "gating": true,
+      "pass": true,
+      "notes": "10 s at 50 keep-alive connections; latency over 2xx responses"
+    },
+    {
+      "id": "read.events-list",
+      "group": "read",
+      "title": "GET /api/events",
+      "method": "GET",
+      "path": "/api/events",
+      "connections": 50,
+      "requests": 26533,
+      "durationSeconds": 11.01,
+      "rps": 2412.5,
+      "latencyMs": {
+        "mean": 20.71,
+        "p50": 19.79,
+        "p95": 27.83,
+        "p99": 29.92,
+        "max": 45.42
+      },
+      "statusCodes": {
+        "200": 26533
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 300,
+      "gating": true,
+      "pass": true,
+      "notes": "10 s at 50 keep-alive connections; latency over 2xx responses"
+    },
+    {
+      "id": "read.event-detail",
+      "group": "read",
+      "title": "GET /api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "method": "GET",
+      "path": "/api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "connections": 50,
+      "requests": 23595,
+      "durationSeconds": 10.01,
+      "rps": 2360,
+      "latencyMs": {
+        "mean": 21.18,
+        "p50": 20.14,
+        "p95": 26.1,
+        "p99": 30.27,
+        "max": 52.53
+      },
+      "statusCodes": {
+        "200": 23595
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 300,
+      "gating": true,
+      "pass": true,
+      "notes": "10 s at 50 keep-alive connections; latency over 2xx responses"
+    },
+    {
+      "id": "write.hold-create",
+      "group": "write",
+      "title": "POST /api/holds",
+      "method": "POST",
+      "path": "/api/holds",
+      "connections": 50,
+      "requests": 1000,
+      "durationSeconds": 5.02,
+      "rps": 199.2,
+      "latencyMs": {
+        "mean": 65.95,
+        "p50": 65.41,
+        "p95": 93.92,
+        "p99": 100.54,
+        "max": 105.44
+      },
+      "statusCodes": {
+        "201": 1000
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 500,
+      "gating": true,
+      "pass": true,
+      "notes": "flow step of 1000 cycles (4000 requests total); errors/timeouts are totals for the whole flow run"
+    },
+    {
+      "id": "write.checkout",
+      "group": "write",
+      "title": "POST /api/holds/:id/checkout",
+      "method": "POST",
+      "path": "/api/holds/:id/checkout",
+      "connections": 50,
+      "requests": 1000,
+      "durationSeconds": 5.02,
+      "rps": 199.2,
+      "latencyMs": {
+        "mean": 48.61,
+        "p50": 47.51,
+        "p95": 64.83,
+        "p99": 79.49,
+        "max": 82.58
+      },
+      "statusCodes": {
+        "201": 1000
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 500,
+      "gating": true,
+      "pass": true,
+      "notes": "flow step of 1000 cycles (4000 requests total); errors/timeouts are totals for the whole flow run"
+    },
+    {
+      "id": "write.payment-attempt",
+      "group": "write",
+      "title": "POST /api/orders/:id/payment-attempts",
+      "method": "POST",
+      "path": "/api/orders/:id/payment-attempts",
+      "connections": 50,
+      "requests": 1000,
+      "durationSeconds": 5.02,
+      "rps": 199.2,
+      "latencyMs": {
+        "mean": 54.29,
+        "p50": 51.53,
+        "p95": 78.39,
+        "p99": 82.33,
+        "max": 85.08
+      },
+      "statusCodes": {
+        "201": 1000
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 500,
+      "gating": false,
+      "pass": true,
+      "notes": "payment attempt measured as part of the flow; compared with writeP95Ms for information only; errors/timeouts are totals for the whole flow run"
+    },
+    {
+      "id": "write.payment-confirm",
+      "group": "write",
+      "title": "POST /api/orders/:id/payment-confirm",
+      "method": "POST",
+      "path": "/api/orders/:id/payment-confirm",
+      "connections": 50,
+      "requests": 1000,
+      "durationSeconds": 5.02,
+      "rps": 199.2,
+      "latencyMs": {
+        "mean": 71.81,
+        "p50": 70.89,
+        "p95": 96.86,
+        "p99": 101.06,
+        "max": 104.63
+      },
+      "statusCodes": {
+        "200": 1000
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": 500,
+      "gating": true,
+      "pass": true,
+      "notes": "flow step of 1000 cycles (4000 requests total); errors/timeouts are totals for the whole flow run"
+    },
+    {
+      "id": "info.register-burst",
+      "group": "informational",
+      "title": "POST /api/auth/register (burst of 50)",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "connections": 50,
+      "requests": 50,
+      "durationSeconds": 14.11,
+      "rps": 3.6,
+      "latencyMs": {
+        "mean": 6817.51,
+        "p50": 6694.37,
+        "p95": 12774.02,
+        "p99": 13308.06,
+        "max": 13308.06
+      },
+      "statusCodes": {
+        "201": 50
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "budgetMs": null,
+      "gating": false,
+      "pass": null,
+      "notes": "50 concurrent unique registrations (one per connection). bcryptjs cost 12 (~250 ms per hash, synchronous) makes this CPU-bound and it is not in the spec NFR write list (hold create, checkout, payment confirm); recorded for the NFR table only."
+    }
+  ],
+  "pass": true
+}

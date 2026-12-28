@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-28T00:44:09.246Z",
+  "tool": "scripts/perf/lighthouse.mjs",
+  "lighthouse": "13.9.1",
+  "preset": "mobile",
+  "throttlingMethod": "simulate",
+  "numberOfRuns": 1,
+  "target": "local production build: Express API (NODE_ENV=production) serving src/web/dist on a temp port with a temp seeded SQLite database",
+  "thresholds": {
+    "performance": 90,
+    "accessibility": 95,
+    "largestContentfulPaintMs": 2500,
+    "cumulativeLayoutShift": 0.1
+  },
+  "routes": [
+    {
+      "id": "home",
+      "path": "/",
+      "url": "http://localhost:52699/",
+      "scores": {
+        "performance": 78,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 91
+      },
+      "metrics": {
+        "lcpMs": 1057,
+        "cls": 0.5909,
+        "tbtMs": 7,
+        "fcpMs": 1057,
+        "speedIndexMs": 1057
+      },
+      "checks": {
+        "performance": false,
+        "accessibility": true,
+        "largestContentfulPaint": true,
+        "cumulativeLayoutShift": false
+      },
+      "pass": false,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:52699/",
+      "fetchTime": "2026-12-28T00:43:47.081Z",
+      "jsonReport": "reports/perf/lighthouse/home.report.json",
+      "htmlReport": "reports/perf/lighthouse/home.report.html"
+    },
+    {
+      "id": "login",
+      "path": "/login",
+      "url": "http://localhost:52699/login",
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 91
+      },
+      "metrics": {
+        "lcpMs": 1057,
+        "cls": 0.079,
+        "tbtMs": 5,
+        "fcpMs": 1057,
+        "speedIndexMs": 1057
+      },
+      "checks": {
+        "performance": true,
+        "accessibility": true,
+        "largestContentfulPaint": true,
+        "cumulativeLayoutShift": true
+      },
+      "pass": true,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:52699/login",
+      "fetchTime": "2026-12-28T00:43:53.103Z",
+      "jsonReport": "reports/perf/lighthouse/login.report.json",
+      "htmlReport": "reports/perf/lighthouse/login.report.html"
+    },
+    {
+      "id": "register",
+      "path": "/register",
+      "url": "http://localhost:52699/register",
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 91
+      },
+      "metrics": {
+        "lcpMs": 1056,
+        "cls": 0.1394,
+        "tbtMs": 9,
+        "fcpMs": 1056,
+        "speedIndexMs": 1056
+      },
+      "checks": {
+        "performance": true,
+        "accessibility": true,
+        "largestContentfulPaint": true,
+        "cumulativeLayoutShift": false
+      },
+      "pass": false,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:52699/register",
+      "fetchTime": "2026-12-28T00:43:58.774Z",
+      "jsonReport": "reports/perf/lighthouse/register.report.json",
+      "htmlReport": "reports/perf/lighthouse/register.report.html"
+    },
+    {
+      "id": "event-detail",
+      "path": "/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "url": "http://localhost:52699/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "scores": {
+        "performance": 63,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 91
+      },
+      "metrics": {
+        "lcpMs": 4734,
+        "cls": 0.4459,
+        "tbtMs": 7,
+        "fcpMs": 1057,
+        "speedIndexMs": 1057
+      },
+      "checks": {
+        "performance": false,
+        "accessibility": true,
+        "largestContentfulPaint": false,
+        "cumulativeLayoutShift": false
+      },
+      "pass": false,
+      "failingA11yAudits": [],
+      "runtimeError": null,
+      "lighthouseVersion": "13.9.1",
+      "finalUrl": "http://localhost:52699/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
+      "fetchTime": "2026-12-28T00:44:04.583Z",
+      "jsonReport": "reports/perf/lighthouse/event-detail.report.json",
+      "htmlReport": "reports/perf/lighthouse/event-detail.report.html"
+    }
+  ],
+  "pass": false
+}

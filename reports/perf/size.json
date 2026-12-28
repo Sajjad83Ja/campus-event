@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-12-28T00:52:39.751Z",
+  "tool": "scripts/perf/check-size.mjs",
+  "node": "v24.21.0",
+  "budget": {
+    "initialJsGzipKb": 250,
+    "initialJsGzipBytes": 256000,
+    "compression": "gzip level 9"
+  },
+  "initialJs": {
+    "files": [
+      {
+        "path": "assets/index-DSmYzvVD.js",
+        "rawBytes": 446972,
+        "gzipBytes": 134568
+      }
+    ],
+    "rawBytes": 446972,
+    "gzipBytes": 134568,
+    "gzipKb": 131.4,
+    "percentOfBudget": 52.6,
+    "pass": true
+  },
+  "initialCss": {
+    "files": [
+      {
+        "path": "assets/index-D0ilFUK4.css",
+        "rawBytes": 65830,
+        "gzipBytes": 11453
+      }
+    ],
+    "rawBytes": 65830,
+    "gzipBytes": 11453,
+    "gzipKb": 11.2,
+    "informational": true
+  },
+  "lazyJs": {
+    "files": [
+      {
+        "path": "assets/AdminEventEditPage-FQvj6RjH.js",
+        "rawBytes": 348,
+        "gzipBytes": 291
+      },
+      {
+        "path": "assets/AdminEventNewPage-DPqwWxl9.js",
+        "rawBytes": 348,
+        "gzipBytes": 296
+      },
+      {
+        "path": "assets/AdminEventsPage-CjAELTWQ.js",
+        "rawBytes": 385,
+        "gzipBytes": 317
+      },
+      {
+        "path": "assets/AdminReservationsPage-BGicTrZa.js",
+        "rawBytes": 358,
+        "gzipBytes": 304
+      },
+      {
+        "path": "assets/dist-BSbv0xls.js",
+        "rawBytes": 2589,
+        "gzipBytes": 1306
+      },
+      {
+        "path": "assets/PaymentPage-CXgUaI88.js",
+        "rawBytes": 17514,
+        "gzipBytes": 5875
+      },
+      {
+        "path": "assets/PaymentResultPage-BDDgCidr.js",
+        "rawBytes": 8854,
+        "gzipBytes": 3060
+      }
+    ],
+    "rawBytes": 30396,
+    "gzipBytes": 11449,
+    "gzipKb": 11.2,
+    "informational": true
+  },
+  "secretScan": {
+    "filesScanned": 11,
+    "patternRules": [
+      "ADMIN_PASSWORD",
+      "DATABASE_PATH",
+      "ADMIN_EMAIL",
+      "SESSION_",
+      "IDEMPOTENCY_KEY_MAX",
+      "TRUST_PROXY",
+      "sqlite",
+      "process.env",
+      "db/data",
+      "bcrypt",
+      "DEMO_STUDENT_PASSWORD"
+    ],
+    "valueRuleCount": 1,
+    "findings": [],
+    "pass": true
+  },
+  "pass": true
+}

@@ -19,13 +19,19 @@
     "seed": "tsx --tsconfig src/api/tsconfig.json db/seed.ts",
     "invariants": "tsx --tsconfig src/api/tsconfig.json src/api/db/invariants.ts",
     "size": "node scripts/perf/check-size.mjs",
+    "perf:lighthouse": "node scripts/perf/lighthouse.mjs",
+    "perf:latency": "node scripts/perf/latency.ts",
     "traceability": "node scripts/check-traceability.mjs"
   },
   "dependencies": {
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^24.19.5",
+    "autocannon": "^9.0.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
