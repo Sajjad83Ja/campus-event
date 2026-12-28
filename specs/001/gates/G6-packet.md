@@ -31,4 +31,4 @@ Approve the release package for Campus Event 0.0.0 — rollback plan (`docs/rele
 **APPROVE G6** as release-ready with conditions: (a) release SHA = `54afb6b` (green CI run `52340872900` on it; or the commit the human names if a later one is chosen, with a green CI run on it); (b) any deploy happens only after a separate explicit human approval naming the machine and domain, with every pre-deploy checklist item ticked (clean `npm ci` + build from the release SHA, DB snapshot if any data exists, env vars server-side, admin seed via CLI with `SEED_DEMO=0`, HTTPS terminator); (c) decide whether the version stays `0.0.0` or is bumped before any tag; (d) rollback decider = the human release owner; post-deploy smoke + invariants + observation window (suggested 30 minutes) before declaring the deploy successful. No release blocker was found by devops-engineer, test-engineer, security-engineer or code-reviewer.
 
 ## Human decision: approve / request changes / reject — name, date
-PENDING — awaiting human decision.
+APPROVED — Sajjad (via AskUserQuestion), 2026-12-28. (Release approved; deploy NOT approved — no machine/domain named.)
