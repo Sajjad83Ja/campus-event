@@ -88,6 +88,31 @@ export { ADMIN_EVENTS_TITLE };
 
 const EVENTS_TABLE_CAPTION_ID = 'admin-events-caption';
 
+/** Stable empty list so `items` keeps a constant identity while the page has no data. */
+const EMPTY_ITEMS: readonly AdminEventRow[] = [];
+
+/**
+ * The post-cancel focus move may run only while focus is (still) ours to place:
+ *   - on <body>: the disabled opener button dropped focus to the body;
+ *   - on the opener button itself (or its now-disabled replacement inside the row);
+ *   - on anything inside the cancelled row (the user is still in that row).
+ * Anywhere else means the user already moved focus (e.g. to the filters, pagination, another
+ * row) between the mutation succeeding and the refetch settling, so focus must not be stolen.
+ */
+function mayMoveFocusAfterCancel(
+  opener: HTMLElement | null,
+  cancelledId: string,
+): boolean {
+  const active = document.activeElement;
+  if (!active || active === document.body) return true;
+  if (opener && active === opener) return true;
+  const rows = document.querySelectorAll<HTMLElement>('tr[data-event-id]');
+  for (const row of rows) {
+    if (row.getAttribute('data-event-id') === cancelledId) return row.contains(active);
+  }
+  return false;
+}
+
 function cancelErrorMessage(error: ApiError): string {
   if (isNetworkError(error)) return ADMIN_NETWORK_MESSAGE;
   if (error.status === 404 || error.code === 'NOT_FOUND') {
@@ -140,7 +165,7 @@ export default function AdminEventsPage() {
   });
 
   const data = eventsQuery.data;
-  const items = data?.items ?? [];
+  const items = data?.items ?? EMPTY_ITEMS;
   const total = data?.meta.total ?? 0;
   const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
   const currentPage = data?.meta.page ?? urlState.page;
@@ -203,6 +228,9 @@ export default function AdminEventsPage() {
   // which the refetch disables (a disabled focused button drops focus to <body>).
   const [lastCancelledId, setLastCancelledId] = useState<string | null>(null);
   const cancelFocusDoneRef = useRef<string | null>(null);
+  // The «لغو رویداد» button that opened the dialog: focus may only be moved after the cancel
+  // while it still sits on <body>, on this opener, or inside the cancelled row.
+  const cancelOpenerRef = useRef<HTMLElement | null>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
 
   const cancelMutation = useMutation<AdminEventRow, ApiError, AdminEventRow>({
@@ -223,7 +251,8 @@ export default function AdminEventsPage() {
   });
   const cancelling = cancelMutation.isPending;
 
-  const openCancelDialog = (event: AdminEventRow) => {
+  const openCancelDialog = (event: AdminEventRow, opener: HTMLElement) => {
+    cancelOpenerRef.current = opener;
     setCancelError(null);
     setCancelTarget(event);
   };
@@ -252,6 +281,8 @@ export default function AdminEventsPage() {
     if (row) {
       if (row.status !== 'cancelled') return; // wait for the refetch to show it cancelled
       cancelFocusDoneRef.current = lastCancelledId;
+      // Never steal focus the user has already moved elsewhere while the refetch was settling.
+      if (!mayMoveFocusAfterCancel(cancelOpenerRef.current, lastCancelledId)) return;
       const editLink = document.getElementById(`admin-event-edit-${lastCancelledId}`);
       if (editLink instanceof HTMLElement) editLink.focus();
       else pageTitleRef.current?.focus();
@@ -260,6 +291,7 @@ export default function AdminEventsPage() {
     // Row is not in the list: wait for the refetch to settle before falling back.
     if (eventsQuery.isPending || eventsQuery.isFetching) return;
     cancelFocusDoneRef.current = lastCancelledId;
+    if (!mayMoveFocusAfterCancel(cancelOpenerRef.current, lastCancelledId)) return;
     pageTitleRef.current?.focus();
   }, [lastCancelledId, items, eventsQuery.isPending, eventsQuery.isFetching]);
 
@@ -392,7 +424,9 @@ export default function AdminEventsPage() {
                           disabled={isCancelled}
                           aria-describedby={isCancelled ? cancelHintId : undefined}
                           title={isCancelled ? CANCEL_DISABLED_LABEL : undefined}
-                          onClick={() => openCancelDialog(event)}
+                          onClick={(clickEvent) =>
+                            openCancelDialog(event, clickEvent.currentTarget)
+                          }
                         >
                           {CANCEL_DIALOG_TITLE}
                         </Button>

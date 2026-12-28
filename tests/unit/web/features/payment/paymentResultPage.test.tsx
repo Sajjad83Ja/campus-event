@@ -13,12 +13,13 @@ import { createQueryClient } from '../../../../../src/web/src/api/queries';
 import type { Order, Ticket } from '../../../../../src/web/src/api/types.gen';
 import PaymentResultPage, {
   RESULT_COPY,
+  RESULT_LOADING_TEXT,
   RESULT_NOT_FOUND_TITLE,
   RESULT_POLL_INTERVAL_MS,
   RESULT_TITLE,
   resultVariantFor,
 } from '../../../../../src/web/src/features/payment/PaymentResultPage';
-import { callsTo, errorResponse, json, mockApi } from './_helpers';
+import { callsTo, deferred, errorResponse, json, mockApi } from './_helpers';
 
 // ---------------------------------------------------------------------------
 // fixtures + harness
@@ -332,5 +333,28 @@ describe('PaymentResultPage — pending, polling and not found (@R26, @R56)', ()
     renderResult('/payment/o-1/result');
     expect(screen.getByRole('heading', { level: 1, name: RESULT_TITLE })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(RESULT_NOT_FOUND_TITLE)).toBeInTheDocument());
+  });
+
+  it('renders the loading skeleton (busy status, sr-only loading text, four skeletons, no result heading) until the order arrives', async () => {
+    const pending = deferred<Response>();
+    mockApi((url) => (url.pathname === '/api/orders/o-1' ? pending.promise : undefined));
+    renderResult('/payment/o-1/result');
+
+    expect(screen.getByRole('heading', { level: 1, name: RESULT_TITLE })).toBeInTheDocument();
+    const status = screen.getByRole('status');
+    expect(status).toHaveClass('result-skeleton');
+    expect(status).toHaveAttribute('aria-busy', 'true');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(within(status).getByText(RESULT_LOADING_TEXT)).toHaveClass('sr-only');
+    expect(status.querySelectorAll('.skeleton')).toHaveLength(4);
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+
+    pending.resolve(json(makeOrder({ status: 'paid' })));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 2, name: RESULT_COPY.success.title }),
+      ).toBeInTheDocument(),
+    );
+    expect(document.querySelector('.result-skeleton')).toBeNull();
   });
 });

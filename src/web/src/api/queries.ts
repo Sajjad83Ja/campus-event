@@ -203,6 +203,14 @@ export function fetchMe(signal?: AbortSignal): Promise<User> {
 /**
  * Current session user. 401 is expected for guests, so this query opts out of the global
  * auth redirect and keeps the error for guards (RequireAuth) to act on.
+ *
+ * `retryOnMount` predicate: a cached guest 401 is not re-probed on every mount (Header + page
+ * content + guards) because an errored query is stale, which fired duplicate `/api/auth/me`
+ * requests; non-401 errors (network/5xx) still retry on mount. The cache is refreshed explicitly
+ * by login/register (`setQueryData`), cleared by logout and `handleUnauthorized`
+ * (`removeQueries`), and guards retry via `refetch()`. Limitation: a cached guest 401 is not
+ * re-probed when another tab signs in — `RequireAuth` sends the user to `/login`, where
+ * LoginPage shows the form.
  */
 export function useMe(): UseQueryResult<User, ApiError> {
   return useQuery<User, ApiError>({
@@ -211,6 +219,7 @@ export function useMe(): UseQueryResult<User, ApiError> {
     meta: { skipAuthRedirect: true },
     staleTime: 60_000,
     retry: false,
+    retryOnMount: (query) => query.state.error?.status !== 401,
   });
 }
 

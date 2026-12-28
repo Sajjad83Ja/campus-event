@@ -237,6 +237,18 @@ describe('EventDetailPage — loading, not found and error states (@R56)', () =>
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(within(region).getByText('در حال بارگذاری رویداد…')).toBeInTheDocument();
     expect(region.querySelectorAll('.skeleton-seat')).toHaveLength(18);
+    // Skeleton mirrors the loaded page's block sequence: back link, playbill, 3 seat rows in a
+    // 6-column grid, about + selection panels (no leftover state classes).
+    expect(region.querySelectorAll('.skeleton-seat-row')).toHaveLength(3);
+    for (const row of region.querySelectorAll('.skeleton-seat-row')) {
+      expect(row.querySelectorAll('.skeleton-seat')).toHaveLength(6);
+    }
+    expect(region.querySelector('.playbill.playbill--skeleton')).not.toBeNull();
+    expect(region.querySelector('.panel.event-skeleton__seats')).not.toBeNull();
+    expect(region.querySelector('.panel.event-skeleton__about')).not.toBeNull();
+    expect(region.querySelector('.selection-panel.event-skeleton__selection')).not.toBeNull();
+    expect(region.querySelector('.event-skeleton__back')).not.toBeNull();
+    expect(region.querySelector('.event-layout')).not.toBeNull();
 
     pending.resolve(json(makeEventDetail()));
     expect(

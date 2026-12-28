@@ -2,11 +2,14 @@
 //
 // CSS hooks: .skip-link (AppLayout), .site-header, .container.header-inner, .brand, .brand__mark,
 //   .brand__name, .site-nav, .header-user, .user-chip, .user-chip__avatar, .user-chip__name,
-//   .header-badge, .btn.btn--ghost.btn--sm, .btn.btn--primary.btn--sm
+//   .header-badge, .header-user__placeholder, .btn.btn--ghost.btn--sm, .btn.btn--primary.btn--sm
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, useNavigate } from 'react-router';
 
 import { logout, useMe } from '../api/queries';
+// Cross-boundary import: src/web/src/styles/ is frozen for this task, so the header placeholder
+// rule lives with the shell feature instead.
+import '../features/shell/header.css';
 
 export const BRAND_NAME = 'رویداد کالج';
 
@@ -92,7 +95,10 @@ export function Header() {
                 خروج
               </button>
             </>
-          ) : meQuery.isPending ? null : (
+          ) : meQuery.isPending ? (
+            // Reserve the row height while the session probe runs so the header never grows.
+            <span className="header-user__placeholder" aria-hidden="true" />
+          ) : (
             <>
               <Link className="btn btn--ghost btn--sm" to="/login">
                 ورود

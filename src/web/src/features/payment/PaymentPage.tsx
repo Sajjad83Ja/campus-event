@@ -36,6 +36,7 @@ import {
 } from '../../api/queries';
 import type {
   Order,
+  OrderStatus,
   PaymentAttempt,
   PaymentConfirmResponse,
 } from '../../api/types.gen';
@@ -229,8 +230,18 @@ export default function PaymentPage() {
     setFieldErrors({});
   }
 
-  /** Leaves the gateway for the result page (which re-reads the order as source of truth). */
-  function goToResult(patch?: PaymentConfirmResponse) {
+  /**
+   * Leaves the gateway for the result page (which re-reads the order as source of truth).
+   *
+   * - `patch` (a confirm/cancel response) is written to the order cache before navigating, so the
+   *   result page renders the resolved state immediately instead of the stale `pending_payment`.
+   * - `status` (a server-side final state known from an error code, e.g. HOLD_EXPIRED ->
+   *   `expired`) is written the same way: the intent to navigate and the state change happen in
+   *   one step, so the pending variant never flashes.
+   * - No terminal state known (ORDER_NOT_PAYABLE, cancel 409): drop the cached order so the result
+   *   page shows its loading skeleton until the fresh order arrives rather than a stale variant.
+   */
+  function goToResult(patch?: PaymentConfirmResponse | { status: OrderStatus }) {
     clearCardFields();
     setAttemptState(null);
     setPollingAttempt(null);
@@ -240,11 +251,15 @@ export default function PaymentPage() {
           ? {
               ...previous,
               status: patch.status,
-              failureReason: patch.failureReason ?? previous.failureReason ?? null,
-              ...(patch.tickets ? { tickets: patch.tickets } : {}),
+              ...('failureReason' in patch
+                ? { failureReason: patch.failureReason ?? previous.failureReason ?? null }
+                : {}),
+              ...('tickets' in patch && patch.tickets ? { tickets: patch.tickets } : {}),
             }
           : previous,
       );
+    } else {
+      queryClient.removeQueries({ queryKey: queryKeys.orders.detail(orderId), exact: true });
     }
     void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.all() });
@@ -339,6 +354,10 @@ export default function PaymentPage() {
     }
     switch (error.code) {
       case 'HOLD_EXPIRED':
+        // The server has already moved the order to `expired`; write that state before navigating
+        // so the result page never flashes its pending variant.
+        goToResult({ status: 'expired' });
+        return;
       case 'ORDER_NOT_PAYABLE':
         goToResult();
         return;
@@ -361,6 +380,9 @@ export default function PaymentPage() {
         });
         return;
       case 'AMOUNT_MISMATCH':
+        // The attempt was built from the old order total: clear it so the next submit creates a
+        // fresh attempt with the refreshed amount, and re-read the order.
+        setAttemptState(null);
         void orderQuery.refetch();
         raiseAlert({
           kind: 'generic',
@@ -908,7 +930,7 @@ export default function PaymentPage() {
             </div>
             <p
               className="gateway-head__amount"
-              aria-label={amountText ? `مبلغ قابل پرداخت: ${amountText}` : 'مبلغ قابل پرداخت'}
+              aria-label={`مبلغ قابل پرداخت: ${amountText ?? '—'}`}
             >
               {amountText ?? '—'}
             </p>

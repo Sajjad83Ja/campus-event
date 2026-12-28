@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 // @R56 — route table + guards: placeholder pages, 404/403, RequireAuth redirect to /login?next=,
-// RequireRole('admin') -> 403 for students, lazy admin/payment pages.
+// RequireRole('admin') -> 403 for students, lazy protected pages (tickets, checkout, payment, admin).
 import '@testing-library/jest-dom/vitest';
+import type { ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createQueryClient } from '../../../src/web/src/api/queries';
+import { createQueryClient, useMe } from '../../../src/web/src/api/queries';
 import { appRoutes } from '../../../src/web/src/routes';
 
 interface TestUser {
@@ -41,9 +50,16 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-function renderAt(path: string, user: TestUser | null) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+interface RenderAtOptions {
+  /** Extra handler consulted before the default auth/me + 404 responses. */
+  handler?: (url: string, init: RequestInit) => Response | undefined | Promise<Response | undefined>;
+}
+
+function renderAt(path: string, user: TestUser | null, options: RenderAtOptions = {}) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const extra = await options.handler?.(url, init ?? {});
+    if (extra) return extra;
     if (url === '/api/auth/me') {
       if (user) return json({ user }, 200);
       return json({ error: { code: 'UNAUTHENTICATED', message: 'برای ادامه باید وارد شوید.' } }, 401);
@@ -60,6 +76,22 @@ function renderAt(path: string, user: TestUser | null) {
     </QueryClientProvider>,
   );
   return { router, queryClient, fetchMock };
+}
+
+function requestUrl(input: unknown): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.toString();
+  return (input as { url: string }).url;
+}
+
+function countAuthMe(calls: ReadonlyArray<readonly unknown[]>): number {
+  return calls.filter(
+    ([input]) => new URL(requestUrl(input), 'http://localhost').pathname === '/api/auth/me',
+  ).length;
+}
+
+function getField(label: string): HTMLElement {
+  return screen.getByLabelText((content) => content.replace('*', '').trim() === label);
 }
 
 beforeEach(() => {
@@ -115,7 +147,7 @@ describe('routes: shell and public pages (@R56)', () => {
     expect(within(header).queryByRole('link', { name: 'پنل مدیریت' })).not.toBeInTheDocument();
   });
 
-  it('renders the eager placeholders for event detail, login and register', async () => {
+  it('renders the eager event detail, login and register pages', async () => {
     const first = renderAt('/events/e-1', null);
     expect(await screen.findByRole('heading', { level: 1, name: 'جزئیات رویداد' })).toBeInTheDocument();
     first.queryClient.clear();
@@ -160,7 +192,7 @@ describe('routes: RequireAuth (@R56)', () => {
     expect(router.state.location.search).toBe('?next=%2Fcheckout%2Fh-1%3Ffrom%3Dseatmap');
   });
 
-  it('lets a signed-in student open /tickets and shows the user chip with logout', async () => {
+  it('lazy-loads /tickets for a signed-in student and shows the user chip with logout', async () => {
     renderAt('/tickets', STUDENT);
     expect(await screen.findByRole('heading', { level: 1, name: 'بلیت‌های من' })).toBeInTheDocument();
     const header = screen.getByRole('banner');
@@ -171,7 +203,7 @@ describe('routes: RequireAuth (@R56)', () => {
     expect(within(header).queryByRole('link', { name: 'پنل مدیریت' })).not.toBeInTheDocument();
   });
 
-  it('opens the hold checkout placeholder for a signed-in student', async () => {
+  it('lazy-loads the hold checkout page for a signed-in student', async () => {
     renderAt('/checkout/h-1', STUDENT);
     expect(await screen.findByRole('heading', { level: 1, name: 'تأیید رزرو' })).toBeInTheDocument();
   });
@@ -230,5 +262,120 @@ describe('routes: RequireRole admin + lazy pages (@R56)', () => {
 
     renderAt('/payment/o-1/result', STUDENT);
     expect(await screen.findByRole('heading', { level: 1, name: 'نتیجه پرداخت' })).toBeInTheDocument();
+  });
+});
+
+describe('routes: session probe cache (useMe retryOnMount predicate) (@R56)', () => {
+  it('reuses the cached guest 401 when navigating from / to /login (one /api/auth/me request)', async () => {
+    const { router, fetchMock } = renderAt('/', null);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'رویدادهای پیشِ رو' })).toBeInTheDocument();
+    const header = screen.getByRole('banner');
+    // The guest 401 has settled: the header shows the guest actions.
+    expect(await within(header).findByRole('link', { name: 'ورود' })).toBeInTheDocument();
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+
+    fireEvent.click(within(header).getByRole('link', { name: 'ورود' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'ورود به حساب' })).toBeInTheDocument();
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+  });
+
+  it('shows the user chip in the header after signing in from a cached guest 401 (setQueryData refresh)', async () => {
+    let signedIn = false;
+    let releaseMe!: () => void;
+    const meGate = new Promise<void>((resolve) => {
+      releaseMe = resolve;
+    });
+    const { router, fetchMock } = renderAt('/', null, {
+      handler: async (url, init) => {
+        if (url === '/api/auth/login' && String(init.method ?? 'GET').toUpperCase() === 'POST') {
+          signedIn = true;
+          return json({ user: STUDENT }, 200);
+        }
+        if (url === '/api/auth/me' && signedIn) {
+          // Hold the post-login revalidation open so the chip can only come from the cache write.
+          await meGate;
+          return json({ user: STUDENT }, 200);
+        }
+        return undefined;
+      },
+    });
+
+    const header = screen.getByRole('banner');
+    expect(await within(header).findByRole('link', { name: 'ورود' })).toBeInTheDocument();
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+
+    fireEvent.click(within(header).getByRole('link', { name: 'ورود' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'ورود به حساب' })).toBeInTheDocument();
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+
+    fireEvent.change(getField('ایمیل'), { target: { value: 'sara@uni.ac.ir' } });
+    fireEvent.change(getField('رمز عبور'), { target: { value: 'Secret123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'ورود' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tickets'));
+    expect(await within(header).findByText('سارا محمدی')).toBeInTheDocument();
+    expect(within(header).getByRole('button', { name: 'خروج' })).toBeInTheDocument();
+    expect(within(header).queryByRole('link', { name: 'ورود' })).not.toBeInTheDocument();
+
+    releaseMe();
+    await waitFor(() => expect(countAuthMe(fetchMock.mock.calls)).toBe(2));
+    expect(within(header).getByText('سارا محمدی')).toBeInTheDocument();
+  });
+
+  it('retries a cached non-401 session-probe error on mount (self-heals after a transient failure)', async () => {
+    let calls = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+      const url = requestUrl(input);
+      if (url !== '/api/auth/me') {
+        return json({ error: { code: 'NOT_FOUND', message: 'موردی یافت نشد.' } }, 404);
+      }
+      calls += 1;
+      if (calls === 1) return json({ error: { code: 'INTERNAL_ERROR', message: 'خطای سرور' } }, 503);
+      return json({ user: STUDENT }, 200);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const queryClient = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const first = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(first.result.current.isError).toBe(true));
+    expect(first.result.current.error?.status).toBe(503);
+    first.unmount();
+    // useMe sets retry:false, so the 503 is not retried in place.
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+
+    const second = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(second.result.current.data?.name).toBe('سارا محمدی'));
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(2);
+  });
+
+  it('does not re-request /api/auth/me on mount after a cached guest 401', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+      const url = requestUrl(input);
+      if (url !== '/api/auth/me') {
+        return json({ error: { code: 'NOT_FOUND', message: 'موردی یافت نشد.' } }, 404);
+      }
+      return json({ error: { code: 'UNAUTHENTICATED', message: 'برای ادامه باید وارد شوید.' } }, 401);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const queryClient = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const first = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(first.result.current.error?.status).toBe(401));
+    first.unmount();
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
+
+    const second = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(second.result.current.isError).toBe(true));
+    expect(second.result.current.error?.status).toBe(401);
+    expect(countAuthMe(fetchMock.mock.calls)).toBe(1);
   });
 });

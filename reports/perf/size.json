@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T02:51:59.772Z",
+  "generatedAt": "2026-12-28T13:25:11.445Z",
   "tool": "scripts/perf/check-size.mjs",
   "node": "v24.21.0",
   "budget": {
@@ -10,66 +10,76 @@
   "initialJs": {
     "files": [
       {
-        "path": "assets/index-BL9goe_L.js",
-        "rawBytes": 453334,
-        "gzipBytes": 136342
+        "path": "assets/index-BLfvNKzz.js",
+        "rawBytes": 433338,
+        "gzipBytes": 132065
       }
     ],
-    "rawBytes": 453334,
-    "gzipBytes": 136342,
-    "gzipKb": 133.1,
-    "percentOfBudget": 53.3,
+    "rawBytes": 433338,
+    "gzipBytes": 132065,
+    "gzipKb": 129,
+    "percentOfBudget": 51.6,
     "pass": true
   },
   "initialCss": {
     "files": [
       {
-        "path": "assets/index-WPSS7EX6.css",
-        "rawBytes": 68073,
-        "gzipBytes": 11762
+        "path": "assets/index-D9BESBxJ.css",
+        "rawBytes": 59445,
+        "gzipBytes": 10645
       }
     ],
-    "rawBytes": 68073,
-    "gzipBytes": 11762,
-    "gzipKb": 11.5,
+    "rawBytes": 59445,
+    "gzipBytes": 10645,
+    "gzipKb": 10.4,
     "informational": true
   },
   "lazyJs": {
     "files": [
       {
-        "path": "assets/admin-CsFqMwJS.js",
-        "rawBytes": 11501,
-        "gzipBytes": 3736
+        "path": "assets/admin-DpEXixp4.js",
+        "rawBytes": 11516,
+        "gzipBytes": 3738
       },
       {
-        "path": "assets/AdminAlert-BLMcxkbt.js",
+        "path": "assets/AdminAlert-BGKJKSlC.js",
         "rawBytes": 322,
-        "gzipBytes": 256
+        "gzipBytes": 258
       },
       {
-        "path": "assets/AdminEventEditPage-BIX8iuED.js",
-        "rawBytes": 6767,
-        "gzipBytes": 2663
+        "path": "assets/AdminEventEditPage-DUcxF4VY.js",
+        "rawBytes": 6779,
+        "gzipBytes": 2667
       },
       {
-        "path": "assets/AdminEventNewPage-BQ7s9wjJ.js",
-        "rawBytes": 4014,
-        "gzipBytes": 1695
+        "path": "assets/AdminEventNewPage-CV4Z2ji4.js",
+        "rawBytes": 4022,
+        "gzipBytes": 1700
       },
       {
-        "path": "assets/AdminEventsPage-Bi1YGdWj.js",
-        "rawBytes": 7861,
-        "gzipBytes": 2900
+        "path": "assets/AdminEventsPage-C581_a13.js",
+        "rawBytes": 8674,
+        "gzipBytes": 3233
       },
       {
-        "path": "assets/AdminReservationsPage-DT8YA6BJ.js",
-        "rawBytes": 6609,
-        "gzipBytes": 2251
+        "path": "assets/AdminReservationsPage-CILGxe6q.js",
+        "rawBytes": 6633,
+        "gzipBytes": 2264
       },
       {
-        "path": "assets/AdminSeatStats-CSERt5Tu.js",
+        "path": "assets/AdminSeatStats-DZRUYSCS.js",
         "rawBytes": 585,
-        "gzipBytes": 245
+        "gzipBytes": 246
+      },
+      {
+        "path": "assets/CheckoutPage-DOLSBNHq.js",
+        "rawBytes": 12238,
+        "gzipBytes": 3915
+      },
+      {
+        "path": "assets/Countdown-BET5lGqc.js",
+        "rawBytes": 3465,
+        "gzipBytes": 1431
       },
       {
         "path": "assets/dist-BSbv0xls.js",
@@ -77,33 +87,38 @@
         "gzipBytes": 1306
       },
       {
-        "path": "assets/EventDetailsFields-DeIuX0Zz.js",
-        "rawBytes": 13102,
-        "gzipBytes": 3921
+        "path": "assets/EventDetailsFields-BTZWRgnm.js",
+        "rawBytes": 13112,
+        "gzipBytes": 3935
       },
       {
-        "path": "assets/PaymentPage-BFsT9a9g.js",
-        "rawBytes": 17494,
-        "gzipBytes": 5864
+        "path": "assets/PaymentPage-BiNxnM16.js",
+        "rawBytes": 17684,
+        "gzipBytes": 5937
       },
       {
-        "path": "assets/PaymentResultPage-x4yOUij1.js",
-        "rawBytes": 8889,
-        "gzipBytes": 3075
+        "path": "assets/PaymentResultPage-Bk_Q6RWi.js",
+        "rawBytes": 8898,
+        "gzipBytes": 3077
       },
       {
-        "path": "assets/urlState-B_i8jxac.js",
-        "rawBytes": 702,
-        "gzipBytes": 374
+        "path": "assets/TicketsPage-Ku8FubGq.js",
+        "rawBytes": 6387,
+        "gzipBytes": 2549
+      },
+      {
+        "path": "assets/urlState-DZC-7nZH.js",
+        "rawBytes": 707,
+        "gzipBytes": 373
       }
     ],
-    "rawBytes": 80435,
-    "gzipBytes": 28286,
-    "gzipKb": 27.6,
+    "rawBytes": 103611,
+    "gzipBytes": 36629,
+    "gzipKb": 35.8,
     "informational": true
   },
   "secretScan": {
-    "filesScanned": 18,
+    "filesScanned": 23,
     "patternRules": [
       "ADMIN_PASSWORD",
       "DATABASE_PATH",
