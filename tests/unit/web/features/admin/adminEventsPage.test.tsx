@@ -357,6 +357,58 @@ describe('admin events page — cancel dialog (@R40 @R56)', () => {
     expect(within(refreshedRow).getByRole('button', { name: CANCEL_DIALOG_TITLE })).toBeDisabled();
   });
 
+  it('@R40 @R53 moves keyboard focus to the cancelled row\'s «ویرایش» link (never <body>) after a confirmed cancel', async () => {
+    let cancelled = false;
+    const pending = deferred<Response>();
+    mockApi((url, init) => {
+      const method = (init.method ?? 'GET').toUpperCase();
+      if (url.pathname === '/api/admin/events' && method === 'GET') {
+        const row = cancelled ? { ...PUBLISHED, status: 'cancelled' as const } : PUBLISHED;
+        return json(eventsResponse([row, DRAFT]));
+      }
+      if (url.pathname === `/api/admin/events/${EVENT_ID_A}/cancel` && method === 'POST') {
+        return pending.promise.then((response) => {
+          if (response.ok) cancelled = true;
+          return response;
+        });
+      }
+      return undefined;
+    });
+
+    renderRoutes(ROUTES, ['/admin/events']);
+    const table = await screen.findByRole('table', { name: 'فهرست رویدادها' });
+    const row = within(table).getByRole('row', { name: /همایش سالانه هوش مصنوعی/ });
+    const opener = within(row).getByRole('button', { name: CANCEL_DIALOG_TITLE });
+    opener.focus();
+    fireEvent.click(opener);
+
+    const dialog = await screen.findByRole('dialog', { name: CANCEL_DIALOG_TITLE });
+    fireEvent.click(within(dialog).getByRole('button', { name: CANCEL_CONFIRM_LABEL }));
+
+    // Resolve the cancel; the dialog closes (restoring focus to the opener, which the refetch
+    // then disables) and the list refetches with the row now cancelled.
+    pending.resolve(json({ ...PUBLISHED, status: 'cancelled' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    const refreshedRow = within(await screen.findByRole('table', { name: 'فهرست رویدادها' })).getByRole(
+      'row',
+      { name: /همایش سالانه هوش مصنوعی/ },
+    );
+    await waitFor(() => {
+      expect(within(refreshedRow).getByText('لغوشده')).toBeInTheDocument();
+    });
+    // The opener «لغو رویداد» button is now disabled — focus must not be left on it or <body>.
+    expect(within(refreshedRow).getByRole('button', { name: CANCEL_DIALOG_TITLE })).toBeDisabled();
+
+    const editLink = within(refreshedRow).getByRole('link', { name: 'ویرایش' });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(editLink);
+    });
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it('«انصراف» closes the dialog without sending a request', async () => {
     const fetchMock = mockApi((url, init) => {
       if (url.pathname === '/api/admin/events' && (init.method ?? 'GET') === 'GET') {

@@ -129,6 +129,23 @@ describe('SeatMap semantics and labels (@R52)', () => {
     renderMap({ busy: true });
     expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
   });
+
+  it('isolates the Latin key names in the Persian hint as dir="ltr" <kbd> elements (@R49)', () => {
+    renderMap();
+    const hint = document.querySelector('.seat-map__hint');
+    expect(hint).not.toBeNull();
+    const keys = Array.from(hint!.querySelectorAll('kbd'));
+    expect(keys.map((k) => k.textContent)).toEqual(['Enter', 'Space']);
+    for (const key of keys) expect(key).toHaveAttribute('dir', 'ltr');
+    // Only the <kbd dir="ltr"> key caps contain Latin words; the Persian prose stays clean.
+    const clone = hint!.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('kbd, [dir="ltr"], code').forEach((node) => node.remove());
+    expect(clone.textContent).not.toMatch(/[A-Za-z]{2,}/);
+    // Visible text still reads as the original sentence.
+    expect(hint!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'با کلیدهای جهت‌دار بین صندلی‌ها جابه‌جا شوید؛ با Enter یا Space انتخاب کنید.',
+    );
+  });
 });
 
 describe('SeatMap roving tabindex and keyboard navigation (@R52)', () => {

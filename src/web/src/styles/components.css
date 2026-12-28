@@ -935,6 +935,12 @@
 }
 
 .error-summary a {
+  /* WCAG 2.2 AA 2.5.8 target-size: each message link is a ≥24×24px target (inherited
+     line-height 1.8 × fs-sm = 25.2px + 2×2px padding = 29.2px tall; min-block-size is the floor). */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  padding-block: 2px;
   color: var(--pomegranate);
   font-weight: var(--fw-medium);
 }
@@ -943,7 +949,7 @@
   list-style: disc;
   padding-inline-start: 1.25rem;
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .error-summary:focus-visible {
@@ -2011,6 +2017,18 @@
 
 .seat-map__hint {
   max-inline-size: 34rem;
+}
+
+/* Latin key caps inside the Persian hint stay LTR-isolated and read as small keycaps. */
+.seat-map__hint kbd {
+  font: inherit;
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding-inline: var(--space-1);
+  unicode-bidi: isolate;
 }
 
 /* ==========================================================================
