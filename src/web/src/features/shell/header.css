@@ -1,0 +1,10 @@
+/* Header user slot placeholder.
+   While /api/auth/me is in flight the header renders a zero-width, 36px-tall placeholder:
+   36px mirrors the `.btn--sm` min-block-size (components.css) and the user chip height, so the
+   header keeps its final height and the page below never shifts when the session probe settles. */
+.header-user__placeholder {
+  display: block;
+  block-size: 36px;
+  inline-size: 0;
+  flex: none;
+}

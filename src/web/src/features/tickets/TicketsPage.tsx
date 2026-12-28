@@ -238,15 +238,17 @@ export default function TicketsPage() {
   } else {
     content = (
       <>
-        <div
+        <ul
           className="tickets-list"
           aria-busy={isRefreshing ? 'true' : undefined}
           aria-label="فهرست بلیت‌ها"
         >
           {items.map((ticket) => (
-            <TicketStub key={ticket.id} ticket={ticket} />
+            <li key={ticket.id} className="tickets-list__item">
+              <TicketStub ticket={ticket} />
+            </li>
           ))}
-        </div>
+        </ul>
         {isRefreshing ? (
           <p className="tickets-updating" role="status">
             در حال به‌روزرسانی فهرست…

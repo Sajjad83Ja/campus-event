@@ -203,7 +203,7 @@ describe('ErrorSummary (@R53)', () => {
     expect(linkRule).toMatch(/display:\s*inline-flex/);
     expect(linkRule).toMatch(/align-items:\s*center/);
     expect(linkRule).toMatch(/padding-block:\s*2px/);
-    const minSize = linkRule.match(/min-(?:block|inline)-size:\s*(\d+(?:\.\d+)?)px/);
+    const minSize = linkRule.match(/min-block-size:\s*(\d+(?:\.\d+)?)px/);
     expect(minSize, '.error-summary a must declare a min-block-size').not.toBeNull();
     expect(Number(minSize![1])).toBeGreaterThanOrEqual(24);
 

@@ -532,11 +532,7 @@ export default function EventsPage() {
           </form>
         </details>
 
-        <div
-          className={
-            isInitialLoading || awaitingPage ? 'discovery__main discovery__main--loading' : 'discovery__main'
-          }
-        >
+        <div className="discovery__main">
           {featuredEvent ? (
             <FeaturedPlaybill event={featuredEvent} />
           ) : isInitialLoading || awaitingPage ? (

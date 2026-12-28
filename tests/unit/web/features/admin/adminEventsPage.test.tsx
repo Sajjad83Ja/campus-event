@@ -406,7 +406,154 @@ describe('admin events page — cancel dialog (@R40 @R56)', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(editLink);
     });
-    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('does not move focus to the row while the refetch still shows it published (no premature focus)', async () => {
+    const firstRefetch = deferred<Response>();
+    let listCalls = 0;
+    mockApi((url, init) => {
+      const method = (init.method ?? 'GET').toUpperCase();
+      if (url.pathname === '/api/admin/events' && method === 'GET') {
+        listCalls += 1;
+        if (listCalls === 1) return json(eventsResponse([PUBLISHED, DRAFT]));
+        // The refetch after the cancel is held open, so the table still shows the row published.
+        return firstRefetch.promise;
+      }
+      if (url.pathname === `/api/admin/events/${EVENT_ID_A}/cancel` && method === 'POST') {
+        return json({ ...PUBLISHED, status: 'cancelled' });
+      }
+      return undefined;
+    });
+
+    renderRoutes(ROUTES, ['/admin/events']);
+    const table = await screen.findByRole('table', { name: 'فهرست رویدادها' });
+    const row = within(table).getByRole('row', { name: /همایش سالانه هوش مصنوعی/ });
+    const opener = within(row).getByRole('button', { name: CANCEL_DIALOG_TITLE });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: CANCEL_DIALOG_TITLE });
+    fireEvent.click(within(dialog).getByRole('button', { name: CANCEL_CONFIRM_LABEL }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(listCalls).toBeGreaterThanOrEqual(2);
+    });
+    // The refetch is still in flight and the table still shows the row as published: focus must
+    // not jump to the (old) row's edit link yet.
+    const editLink = document.getElementById(`admin-event-edit-${EVENT_ID_A}`);
+    expect(editLink).not.toBeNull();
+    expect(document.activeElement).not.toBe(editLink);
+    expect(within(table).getByText('منتشرشده')).toBeInTheDocument();
+
+    // Once the refetch settles with the cancelled row, focus lands on that row's edit link.
+    firstRefetch.resolve(json(eventsResponse([{ ...PUBLISHED, status: 'cancelled' as const }, DRAFT])));
+    const refreshedRow = within(await screen.findByRole('table', { name: 'فهرست رویدادها' })).getByRole(
+      'row',
+      { name: /همایش سالانه هوش مصنوعی/ },
+    );
+    await waitFor(() => {
+      expect(within(refreshedRow).getByText('لغوشده')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(within(refreshedRow).getByRole('link', { name: 'ویرایش' }));
+    });
+  });
+
+  it('leaves focus alone when the user has moved it elsewhere before the refetch settles', async () => {
+    let cancelDone = false;
+    const pendingRefetch = deferred<Response>();
+    let listCalls = 0;
+    mockApi((url, init) => {
+      const method = (init.method ?? 'GET').toUpperCase();
+      if (url.pathname === '/api/admin/events' && method === 'GET') {
+        listCalls += 1;
+        if (listCalls === 1) return json(eventsResponse([PUBLISHED, DRAFT]));
+        if (cancelDone) return pendingRefetch.promise;
+        return json(eventsResponse([PUBLISHED, DRAFT]));
+      }
+      if (url.pathname === `/api/admin/events/${EVENT_ID_A}/cancel` && method === 'POST') {
+        cancelDone = true;
+        return json({ ...PUBLISHED, status: 'cancelled' });
+      }
+      return undefined;
+    });
+
+    renderRoutes(ROUTES, ['/admin/events']);
+    const table = await screen.findByRole('table', { name: 'فهرست رویدادها' });
+    const row = within(table).getByRole('row', { name: /همایش سالانه هوش مصنوعی/ });
+    const opener = within(row).getByRole('button', { name: CANCEL_DIALOG_TITLE });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: CANCEL_DIALOG_TITLE });
+    fireEvent.click(within(dialog).getByRole('button', { name: CANCEL_CONFIRM_LABEL }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    // The user moves focus to another control while the refetch is still pending.
+    const newEventLink = screen.getAllByRole('link', { name: 'رویداد جدید' })[0]!;
+    newEventLink.focus();
+    expect(document.activeElement).toBe(newEventLink);
+
+    // The refetch settles with the row cancelled — focus must stay where the user put it.
+    pendingRefetch.resolve(
+      json(eventsResponse([{ ...PUBLISHED, status: 'cancelled' as const }, DRAFT])),
+    );
+    const refreshedRow = within(await screen.findByRole('table', { name: 'فهرست رویدادها' })).getByRole(
+      'row',
+      { name: /همایش سالانه هوش مصنوعی/ },
+    );
+    await waitFor(() => {
+      expect(within(refreshedRow).getByText('لغوشده')).toBeInTheDocument();
+    });
+    expect(document.activeElement).toBe(newEventLink);
+  });
+
+  it('falls back to the page h1 when the cancelled row is filtered out (?status=published)', async () => {
+    let cancelled = false;
+    // A second published event stays in the filtered list after the cancel.
+    const OTHER_PUBLISHED = { ...DRAFT, id: EVENT_ID_B, title: 'کارگاه عکاسی نجومی', status: 'published' as const };
+    mockApi((url, init) => {
+      const method = (init.method ?? 'GET').toUpperCase();
+      if (url.pathname === '/api/admin/events' && method === 'GET') {
+        const status = url.searchParams.get('status');
+        // Under ?status=published the cancelled row disappears from the (filtered) refetch.
+        const rows = cancelled
+          ? status === 'published'
+            ? [OTHER_PUBLISHED]
+            : [{ ...PUBLISHED, status: 'cancelled' as const }, DRAFT]
+          : [PUBLISHED, DRAFT];
+        return json(eventsResponse(rows));
+      }
+      if (url.pathname === `/api/admin/events/${EVENT_ID_A}/cancel` && method === 'POST') {
+        cancelled = true;
+        return json({ ...PUBLISHED, status: 'cancelled' });
+      }
+      return undefined;
+    });
+
+    renderRoutes(ROUTES, ['/admin/events?status=published']);
+    const table = await screen.findByRole('table', { name: 'فهرست رویدادها' });
+    const row = within(table).getByRole('row', { name: /همایش سالانه هوش مصنوعی/ });
+    const opener = within(row).getByRole('button', { name: CANCEL_DIALOG_TITLE });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: CANCEL_DIALOG_TITLE });
+    fireEvent.click(within(dialog).getByRole('button', { name: CANCEL_CONFIRM_LABEL }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    const refreshed = await screen.findByRole('table', { name: 'فهرست رویدادها' });
+    await waitFor(() => {
+      expect(within(refreshed).queryByRole('row', { name: /همایش سالانه هوش مصنوعی/ })).not.toBeInTheDocument();
+    });
+    const heading = screen.getByRole('heading', { level: 1, name: ADMIN_EVENTS_TITLE });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
   });
 
   it('«انصراف» closes the dialog without sending a request', async () => {

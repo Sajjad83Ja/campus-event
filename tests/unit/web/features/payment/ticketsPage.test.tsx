@@ -116,7 +116,11 @@ describe('TicketsPage — ticket stubs (@R31, @R50, @R51)', () => {
     const title = await screen.findByRole('heading', { level: 2, name: 'همایش سالانه هوش مصنوعی' });
     expect(title).toBeInTheDocument();
 
+    const list = screen.getByRole('list', { name: 'فهرست بلیت‌ها' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+
     const card = screen.getByRole('article', { name: 'همایش سالانه هوش مصنوعی' });
+    expect(within(list).getByRole('listitem')).toContainElement(card);
     expect(within(card).getByText(TICKETS_VALID_BADGE)).toBeInTheDocument();
     expect(within(card).getByText('شنبه ۱۲ دی ۱۴۰۵ — ۱۹:۰۰')).toBeInTheDocument();
     expect(within(card).getByText('تالار اجتماعات دانشگاه')).toBeInTheDocument();

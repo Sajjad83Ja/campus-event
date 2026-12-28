@@ -141,6 +141,22 @@ describe('EventsPage — loading and list (@R10, @R50, @R51, @R56)', () => {
     expect(within(region).getByText('در حال بارگذاری رویدادها…')).toBeInTheDocument();
     expect(region.querySelectorAll('.skeleton-row')).toHaveLength(3);
 
+    // The featured playbill skeleton holds the playbill's footprint while the first page loads.
+    const featuredSkeleton = document.querySelector('.featured--skeleton');
+    expect(featuredSkeleton).not.toBeNull();
+    expect(featuredSkeleton).toHaveAttribute('aria-hidden', 'true');
+    expect(featuredSkeleton!.querySelector('.playbill.featured-skeleton')).not.toBeNull();
+    expect(featuredSkeleton!.querySelectorAll('.skeleton')).toHaveLength(5);
+    for (const hook of [
+      'featured-skeleton__cat',
+      'featured-skeleton__title',
+      'featured-skeleton__date',
+      'featured-skeleton__meta',
+      'featured-skeleton__foot',
+    ]) {
+      expect(featuredSkeleton!.querySelector(`.${hook}`)).not.toBeNull();
+    }
+
     pending.resolve(json(listResponse([makeEvent()])));
     expect(
       await screen.findByRole('heading', { level: 3, name: 'همایش سالانه هوش مصنوعی' }),

@@ -1,8 +1,8 @@
 # E2E run summary
 
-- Generated: 2026-12-28T08:00:03.253Z
+- Generated: 2026-12-28T13:28:13.937Z
 - Runner status: passed
-- Duration: 121.1 s
+- Duration: 117.3 s
 - Totals: 29 tests, 29 passed, 0 failed, 0 skipped, 0 flaky
 - Smoke projects (firefox, webkit) are opt-in via E2E_SMOKE=1 and require `npx playwright install firefox webkit`; the committed evidence is the Chromium run.
 

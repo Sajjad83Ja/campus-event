@@ -39,19 +39,31 @@ export interface AuthShellProps {
   children: ReactNode;
 }
 
+/**
+ * Per-field hint slots of the real forms, so the skeleton has the same height as the form that
+ * replaces it (zero layout shift): login = email + password (no hints); register = name (no hint),
+ * email + password (both carry a hint under the input).
+ */
+const SKELETON_FIELDS: Record<AuthMode, readonly boolean[]> = {
+  login: [false, false],
+  register: [false, true, true],
+};
+
 /** Placeholder shown inside the auth card while the session probe (useMe) is in flight. */
 export function AuthFormSkeleton({ mode }: { mode: AuthMode }) {
-  const fieldCount = mode === 'register' ? 3 : 2;
+  const fields = SKELETON_FIELDS[mode];
   return (
-    <div className="auth-form auth-form--loading" role="status" aria-busy="true" aria-live="polite">
+    <div className="auth-form" role="status" aria-busy="true" aria-live="polite">
       <span className="sr-only">{AUTH_LOADING_TEXT}</span>
-      {Array.from({ length: fieldCount }, (_, index) => (
+      {fields.map((hasHint, index) => (
         <div className="auth-skeleton__field" key={index} aria-hidden="true">
-          <Skeleton variant="text-short" />
+          <Skeleton variant="text-short" className="auth-skeleton__label" />
           <Skeleton variant="block" className="auth-skeleton__input" />
+          {hasHint ? <Skeleton variant="text-short" className="auth-skeleton__hint" /> : null}
         </div>
       ))}
       <Skeleton variant="block" className="auth-skeleton__submit" />
+      <Skeleton variant="text-short" className="auth-skeleton__alt" />
     </div>
   );
 }

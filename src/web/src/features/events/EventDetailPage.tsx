@@ -127,7 +127,7 @@ function EventDetailLoading() {
           <Skeleton variant="text-short" className="event-skeleton__meta" />
           <Skeleton variant="text" className="event-skeleton__foot" />
         </div>
-        <div className="event-layout event-layout--skeleton" aria-hidden="true">
+        <div className="event-layout" aria-hidden="true">
           <div className="event-layout__main">
             <section className="panel event-skeleton__seats">
               <Skeleton variant="title" className="event-skeleton__panel-title" />

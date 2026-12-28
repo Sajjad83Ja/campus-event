@@ -19,6 +19,7 @@ import {
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ERROR_MESSAGES } from '@shared/error-codes';
 import { createQueryClient } from '../../../../../src/web/src/api/queries';
 import type {
   Order,
@@ -30,6 +31,10 @@ import PaymentPage, {
   PAYMENT_POLLING_MESSAGE,
   PAYMENT_TITLE,
 } from '../../../../../src/web/src/features/payment/PaymentPage';
+import PaymentResultPage, {
+  RESULT_COPY,
+  RESULT_TITLE,
+} from '../../../../../src/web/src/features/payment/PaymentResultPage';
 import {
   bodyOf,
   callsTo,
@@ -79,13 +84,16 @@ function makeAttempt(overrides: Partial<PaymentAttempt> = {}): PaymentAttempt {
   };
 }
 
-function renderPayment(path: string) {
+function renderPayment(path: string, options: { resultElement?: React.ReactNode } = {}) {
   const queryClient = createQueryClient();
   const router = createMemoryRouter(
     [
       { path: '/', element: <div data-testid="events-stub" /> },
       { path: '/payment/:orderId', element: <PaymentPage /> },
-      { path: '/payment/:orderId/result', element: <div data-testid="result-stub" /> },
+      {
+        path: '/payment/:orderId/result',
+        element: options.resultElement ?? <div data-testid="result-stub" />,
+      },
       { path: '/events/:eventId', element: <div data-testid="event-stub" /> },
     ],
     { initialEntries: [path] },
@@ -120,7 +128,7 @@ function baseHandler(order: Order, overrides: Partial<{
   attempts: (body: Record<string, unknown>) => Response | Promise<Response>;
   confirm: (callIndex: number, body: Record<string, unknown>, key: string) => Response | Promise<Response> | 'network-error';
   cancel: () => Response;
-  getOrder: (callIndex: number) => Response;
+  getOrder: (callIndex: number) => Response | Promise<Response>;
 }> = {}): Handler {
   let attemptCount = 0;
   let confirmCount = 0;
@@ -340,6 +348,76 @@ describe('PaymentPage — idempotency (@R25)', () => {
     );
     expect(bodyOf(confirms[1]!).attemptId).toBe('att-2');
   });
+
+  it('creates a fresh attempt + fresh Idempotency-Key after IDEMPOTENCY_KEY_REUSED (clears the stale attempt)', async () => {
+    const fetchMock = mockApi(
+      baseHandler(makeOrder(), {
+        confirm: (callIndex) =>
+          callIndex === 1
+            ? errorResponse(422, 'IDEMPOTENCY_KEY_REUSED', ERROR_MESSAGES.IDEMPOTENCY_KEY_REUSED)
+            : json({ orderId: 'o-1', status: 'paid', tickets: [] }),
+      }),
+    );
+    const { router } = renderPayment('/payment/o-1');
+    await screen.findByText('۳۶۰٬۰۰۰ تومان');
+
+    fillCard();
+    fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۳۶۰٬۰۰۰ تومان' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ERROR_MESSAGES.IDEMPOTENCY_KEY_REUSED);
+
+    fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۳۶۰٬۰۰۰ تومان' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payment/o-1/result'));
+    expect(callsTo(fetchMock, 'POST', '/api/orders/o-1/payment-attempts')).toHaveLength(2);
+    const confirms = callsTo(fetchMock, 'POST', '/api/orders/o-1/payment-confirm');
+    expect(confirms).toHaveLength(2);
+    expect(headerOf(confirms[1]!, 'Idempotency-Key')).not.toBe(
+      headerOf(confirms[0]!, 'Idempotency-Key'),
+    );
+    expect(bodyOf(confirms[1]!).attemptId).toBe('att-2');
+  });
+
+  it('clears the attempt, refetches the order and confirms the refreshed amount after AMOUNT_MISMATCH', async () => {
+    let orderGets = 0;
+    const fetchMock = mockApi(
+      baseHandler(makeOrder({ totalToman: 360_000 }), {
+        getOrder: () => {
+          orderGets += 1;
+          return json(makeOrder({ totalToman: orderGets === 1 ? 360_000 : 400_000 }));
+        },
+        confirm: (callIndex) =>
+          callIndex === 1
+            ? errorResponse(422, 'AMOUNT_MISMATCH', ERROR_MESSAGES.AMOUNT_MISMATCH)
+            : json({ orderId: 'o-1', status: 'paid', tickets: [] }),
+      }),
+    );
+    const { router } = renderPayment('/payment/o-1');
+    await screen.findByText('۳۶۰٬۰۰۰ تومان');
+
+    fillCard();
+    fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۳۶۰٬۰۰۰ تومان' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ERROR_MESSAGES.AMOUNT_MISMATCH);
+
+    // The order is re-read and the page shows the new server amount.
+    expect(await screen.findByText('۴۰۰٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(callsTo(fetchMock, 'GET', '/api/orders/o-1').length).toBeGreaterThanOrEqual(2);
+
+    fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۴۰۰٬۰۰۰ تومان' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payment/o-1/result'));
+    expect(callsTo(fetchMock, 'POST', '/api/orders/o-1/payment-attempts')).toHaveLength(2);
+    const confirms = callsTo(fetchMock, 'POST', '/api/orders/o-1/payment-confirm');
+    expect(confirms).toHaveLength(2);
+    expect(headerOf(confirms[1]!, 'Idempotency-Key')).not.toBe(
+      headerOf(confirms[0]!, 'Idempotency-Key'),
+    );
+    expect(bodyOf(confirms[0]!)).toEqual({ attemptId: 'att-1', amountToman: 360_000 });
+    expect(bodyOf(confirms[1]!)).toEqual({ attemptId: 'att-2', amountToman: 400_000 });
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -458,6 +536,50 @@ describe('PaymentPage — submit lock and cancel (@R24)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۳۶۰٬۰۰۰ تومان' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/payment/o-1/result'));
+  });
+
+  it('routes to the result page on 409 HOLD_EXPIRED with the expired state written before navigation (no pending flash)', async () => {
+    let orderGets = 0;
+    let releaseResultGet!: () => void;
+    const resultGetGate = new Promise<void>((resolve) => {
+      releaseResultGet = resolve;
+    });
+    const fetchMock = mockApi(
+      baseHandler(makeOrder(), {
+        getOrder: async () => {
+          orderGets += 1;
+          if (orderGets === 1) return json(makeOrder());
+          // Hold every post-navigation re-read open so the first painted result state is observable.
+          await resultGetGate;
+          return json(makeOrder({ status: 'expired' }));
+        },
+        confirm: () => errorResponse(409, 'HOLD_EXPIRED', ERROR_MESSAGES.HOLD_EXPIRED),
+      }),
+    );
+    const { router } = renderPayment('/payment/o-1', { resultElement: <PaymentResultPage /> });
+    await screen.findByText('۳۶۰٬۰۰۰ تومان');
+
+    fillCard();
+    fireEvent.click(screen.getByRole('button', { name: 'پرداخت ۳۶۰٬۰۰۰ تومان' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payment/o-1/result'));
+    // The expired variant renders from the patched cache while the fresh order read is in flight.
+    expect(
+      await screen.findByRole('heading', { level: 2, name: RESULT_COPY.expired.title }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: RESULT_COPY.pending.title }),
+    ).not.toBeInTheDocument();
+    expect(document.querySelector('.result-skeleton')).toBeNull();
+    expect(callsTo(fetchMock, 'GET', '/api/orders/o-1').length).toBeGreaterThanOrEqual(2);
+
+    releaseResultGet();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 2, name: RESULT_COPY.expired.title }),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: RESULT_TITLE })).toBeInTheDocument();
   });
 });
 

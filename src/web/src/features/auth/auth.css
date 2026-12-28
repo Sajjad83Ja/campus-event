@@ -131,25 +131,41 @@
   margin-block-start: var(--space-1);
 }
 
-/* Session-probe skeleton: holds the form's footprint so the real form never flashes. */
-.auth-form--loading {
-  gap: var(--space-5);
-}
-
+/* Session-probe skeleton: mirrors the real form's geometry (label line, --tap-min input,
+   hint line, --btn-lg submit, alt link line) so the swap to the real form causes no layout shift. */
 .auth-skeleton__field {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
+}
+
+.auth-skeleton__label {
+  block-size: calc(var(--fs-sm) * var(--lh-body));
+  inline-size: 30%;
+  margin: 0;
 }
 
 .auth-skeleton__input {
-  block-size: 44px;
+  block-size: var(--tap-min);
   inline-size: 100%;
+  margin: 0;
+}
+
+.auth-skeleton__hint {
+  block-size: calc(var(--fs-xs) * 1.7);
+  inline-size: 70%;
+  margin: 0;
 }
 
 .auth-skeleton__submit {
-  block-size: 48px;
+  block-size: 52px;
   inline-size: 100%;
   margin-block-start: var(--space-1);
+}
+
+.auth-skeleton__alt {
+  block-size: calc(var(--fs-sm) * var(--lh-body));
+  inline-size: 45%;
+  margin-block-start: var(--space-2);
 }
 
 .auth-alt {
