@@ -5,8 +5,9 @@
 > version bump was made in release preparation. Bump all three `package.json` files before tagging
 > if `v0.1.0` is intended.
 >
-> Status: release preparation only — nothing is deployed; no deployment target machine/domain is
-> named or approved; G6 (Release approved) is not decided.
+> Status: release approved — G4, G5 and G6 APPROVED by Sajjad (via AskUserQuestion), 2026-12-28.
+> NOTHING IS DEPLOYED: no deployment target machine/domain is named or approved and deploy itself
+> is not approved.
 
 ## Added / Changed / Fixed
 

@@ -1,8 +1,8 @@
 # Rollback plan — Campus Event
 
-- Status: **release preparation only. Nothing is deployed.** No deployment target machine or domain
-  has been named or approved, and gate G6 (Release approved) is not decided. No deploy command has
-  been run.
+- Status: **release approved (G4, G5, G6 — 2026-12-28). Nothing is deployed.** No deployment target
+  machine or domain has been named or approved, and deploy itself is not approved. No deploy
+  command has been run.
 - Release: `0.0.0` (the version declared in root, `src/api` and `src/web` `package.json`; the
   planned label "v0.1.0" does not match `package.json` — see `docs/release/release-notes.md`).
 - Date: 2026-12-28.

@@ -1,8 +1,8 @@
 # Release checklist — Campus Event
 
-- **Status: PREPARATION ONLY — NOTHING IS DEPLOYED.** The deployment target machine and domain are
-  **NOT yet named or approved**. Gate G6 (Release approved) is **NOT** decided. No deploy command
-  (boxd or otherwise) has been run, no tag or release exists.
+- **Status: RELEASE APPROVED (G4, G5, G6 — 2026-12-28) — NOTHING IS DEPLOYED.** The deployment
+  target machine and domain are **NOT yet named or approved** (deploy itself is NOT approved). No
+  deploy command (boxd or otherwise) has been run, no tag or release exists.
 - Release: `0.0.0` (real `package.json` version; planned label "v0.1.0" differs — see
   `docs/release/release-notes.md`). Date: 2026-12-28.
 - Companion documents: [release-notes.md](./release-notes.md),
@@ -12,19 +12,21 @@
 
 All items must be ticked by the human / orchestrator before any deploy starts.
 
-- [ ] **G6 approved**: the human release owner explicitly approved the release (G6 in
-  `specs/001/gates/`); writers do not approve their own work.
+- [x] **G6 approved**: the human release owner explicitly approved the release — G6 APPROVED by
+  Sajjad (via AskUserQuestion), 2026-12-28 (`specs/001/gates/G6-packet.md`); writers do not approve
+  their own work.
 - [ ] **Explicit human approval for the deployment target**: a named machine and a named domain
   are approved for this deploy. Target machine: **NOT YET NAMED/APPROVED**. Target domain:
   **NOT YET NAMED/APPROVED**. (Separate approval is still needed for destroy, billing, sharing or
   API-key actions.)
 - [ ] **Release SHA fixed** — record the exact 40-character commit SHA being released; deploy only
   from it.
-- [ ] **Clean CI green on the release SHA** — all jobs green: Verify, Audit, E2E (Playwright
-  Chromium); Lighthouse is non-blocking by recorded decision. Last observed green run:
-  **GitHub Actions run `52336103942` on `a4350e9`** (all 4 jobs SUCCESS). If the release SHA is not
-  `a4350e9` (e.g. later docs/gates commits; HEAD was ~`0c30c70` at hand-off), confirm a green run on
-  the release SHA itself before proceeding.
+- [x] **Clean CI green on the release SHA** — all jobs green: Verify, Audit, E2E (Playwright
+  Chromium); Lighthouse is non-blocking by recorded decision. Release SHA **`54afb6b`**: GitHub
+  Actions run **`52340872900`** on `54afb6b` — all 4 jobs SUCCESS (earlier green runs: `52336103942`
+  on `a4350e9`, `52339494972` on `a593985`). If a later commit is chosen as the release SHA, confirm
+  a green run on that exact SHA before proceeding. Note: commits after `54afb6b` are Stage 8 docs
+  only (README, CHANGELOG, docs/**), no product code.
 - [ ] **Build from clean install** — on the release SHA: `npm ci` (full install; includes
   devDependencies) then `npm run build` → exit 0. `src/web/dist` contains the built SPA (final build
   of this release: `assets/index-C_SSPj1Z.js`, `assets/index-7zm5p0nQ.css`). No hand-edited dist.
