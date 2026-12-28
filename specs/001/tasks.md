@@ -26,8 +26,8 @@
 | C1 | Playwright E2E + axe suite | test-engineer | C | playwright.config.ts, tests/e2e/**, reports/e2e/** | B7, B8, B9, C3 | critical (payment, auth, a11y) | merged |
 | C2 | Perf budgets: bundle-size check, Lighthouse config, latency script | frontend-performance | C | perf-budgets.json, lighthouserc.json, scripts/perf/**, reports/perf/**, package.json + package-lock.json (devDependencies only) | B5, C3 | medium (perf) | merged |
 | C3 | Integration wiring: mount all routers, prod SPA serving, backend full suite | api-engineer | C | src/api/app.ts, src/api/server.ts, src/api/modules/expiry/sweep.ts, tests/integration/api/security.test.ts, tests/integration/api/invariants.test.ts, tests/integration/api/holds.test.ts (runSweep shape assertions only) | A4, B1, B2, B3, B4 | critical (auth, payment) | merged |
-| C4 | Frontend integration fixes from E2E failures | frontend-engineer | C | src/web/src/features/**, src/web/src/api/**, src/web/src/components/Header.tsx, src/web/src/components/StateView.tsx | C1, C3 | - | todo |
-| C5 | CI workflow: install, typecheck, tests, build, size budget, Playwright job | devops-engineer | C | .github/workflows/ci.yml | A1, C1, C2, C3 | medium (infra) | todo |
+| C4 | Frontend integration fixes from E2E failures | frontend-engineer | C | src/web/src/features/**, src/web/src/api/**, src/web/src/components/Header.tsx, src/web/src/components/StateView.tsx | C1, C3 | - | in_progress |
+| C5 | CI workflow: install, typecheck, tests, build, size budget, Playwright job | devops-engineer | C | .github/workflows/ci.yml | A1, C1, C2, C3 | medium (infra) | in_progress |
 
 ## Task cards
 
