@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T00:51:34.813Z",
+  "generatedAt": "2026-12-28T02:53:44.904Z",
   "tool": "scripts/perf/latency.ts (autocannon)",
   "node": "v24.21.0",
   "machine": {
@@ -33,18 +33,18 @@
       "method": "GET",
       "path": "/api/health",
       "connections": 50,
-      "requests": 127897,
-      "durationSeconds": 10.01,
-      "rps": 12788.8,
+      "requests": 99902,
+      "durationSeconds": 10.02,
+      "rps": 9990.4,
       "latencyMs": {
-        "mean": 3.91,
-        "p50": 3.74,
-        "p95": 4.64,
-        "p99": 5.97,
-        "max": 29.06
+        "mean": 5,
+        "p50": 4.65,
+        "p95": 6.81,
+        "p99": 9.32,
+        "max": 35.39
       },
       "statusCodes": {
-        "200": 127897
+        "200": 99902
       },
       "non2xx": 0,
       "errors": 0,
@@ -61,18 +61,18 @@
       "method": "GET",
       "path": "/api/events",
       "connections": 50,
-      "requests": 26533,
+      "requests": 25459,
       "durationSeconds": 11.01,
-      "rps": 2412.5,
+      "rps": 2315,
       "latencyMs": {
-        "mean": 20.71,
-        "p50": 19.79,
-        "p95": 27.83,
-        "p99": 29.92,
-        "max": 45.42
+        "mean": 21.58,
+        "p50": 20.51,
+        "p95": 27.54,
+        "p99": 30.13,
+        "max": 43.23
       },
       "statusCodes": {
-        "200": 26533
+        "200": 25459
       },
       "non2xx": 0,
       "errors": 0,
@@ -89,18 +89,18 @@
       "method": "GET",
       "path": "/api/events/4bf0011e-27e0-467d-9c1e-dc4beec8cd1e",
       "connections": 50,
-      "requests": 23595,
-      "durationSeconds": 10.01,
-      "rps": 2360,
+      "requests": 24625,
+      "durationSeconds": 11.01,
+      "rps": 2239,
       "latencyMs": {
-        "mean": 21.18,
-        "p50": 20.14,
-        "p95": 26.1,
-        "p99": 30.27,
-        "max": 52.53
+        "mean": 22.31,
+        "p50": 21.23,
+        "p95": 28.63,
+        "p99": 32.58,
+        "max": 46.35
       },
       "statusCodes": {
-        "200": 23595
+        "200": 24625
       },
       "non2xx": 0,
       "errors": 0,
@@ -118,14 +118,14 @@
       "path": "/api/holds",
       "connections": 50,
       "requests": 1000,
-      "durationSeconds": 5.02,
-      "rps": 199.2,
+      "durationSeconds": 6.03,
+      "rps": 165.8,
       "latencyMs": {
-        "mean": 65.95,
-        "p50": 65.41,
-        "p95": 93.92,
-        "p99": 100.54,
-        "max": 105.44
+        "mean": 69.23,
+        "p50": 68.83,
+        "p95": 92.53,
+        "p99": 118.99,
+        "max": 130.2
       },
       "statusCodes": {
         "201": 1000
@@ -146,14 +146,14 @@
       "path": "/api/holds/:id/checkout",
       "connections": 50,
       "requests": 1000,
-      "durationSeconds": 5.02,
-      "rps": 199.2,
+      "durationSeconds": 6.03,
+      "rps": 165.8,
       "latencyMs": {
-        "mean": 48.61,
-        "p50": 47.51,
-        "p95": 64.83,
-        "p99": 79.49,
-        "max": 82.58
+        "mean": 48.25,
+        "p50": 46.73,
+        "p95": 67.61,
+        "p99": 84.99,
+        "max": 85.7
       },
       "statusCodes": {
         "201": 1000
@@ -174,14 +174,14 @@
       "path": "/api/orders/:id/payment-attempts",
       "connections": 50,
       "requests": 1000,
-      "durationSeconds": 5.02,
-      "rps": 199.2,
+      "durationSeconds": 6.03,
+      "rps": 165.8,
       "latencyMs": {
-        "mean": 54.29,
-        "p50": 51.53,
-        "p95": 78.39,
-        "p99": 82.33,
-        "max": 85.08
+        "mean": 55.86,
+        "p50": 51.6,
+        "p95": 87.21,
+        "p99": 95.65,
+        "max": 98.14
       },
       "statusCodes": {
         "201": 1000
@@ -202,14 +202,14 @@
       "path": "/api/orders/:id/payment-confirm",
       "connections": 50,
       "requests": 1000,
-      "durationSeconds": 5.02,
-      "rps": 199.2,
+      "durationSeconds": 6.03,
+      "rps": 165.8,
       "latencyMs": {
-        "mean": 71.81,
-        "p50": 70.89,
-        "p95": 96.86,
-        "p99": 101.06,
-        "max": 104.63
+        "mean": 79.16,
+        "p50": 78.91,
+        "p95": 107.14,
+        "p99": 119.34,
+        "max": 131.29
       },
       "statusCodes": {
         "200": 1000
@@ -230,14 +230,14 @@
       "path": "/api/auth/register",
       "connections": 50,
       "requests": 50,
-      "durationSeconds": 14.11,
+      "durationSeconds": 14.14,
       "rps": 3.6,
       "latencyMs": {
-        "mean": 6817.51,
-        "p50": 6694.37,
-        "p95": 12774.02,
-        "p99": 13308.06,
-        "max": 13308.06
+        "mean": 6822.11,
+        "p50": 6690.65,
+        "p95": 12827.07,
+        "p99": 13369.9,
+        "max": 13369.9
       },
       "statusCodes": {
         "201": 50

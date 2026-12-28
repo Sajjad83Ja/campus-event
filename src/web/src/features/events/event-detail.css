@@ -162,9 +162,25 @@
 }
 
 /* Loading skeleton: playbill field keeps its lapis identity with lighter shimmer bars */
+/* Loading skeleton (CLS / R56): mirrors the loaded block sequence and heights so the
+   header, footer and panels keep their position when the event arrives. min-block-size
+   values track the rendered blocks per layout (2-column > 960, stacked below). */
+.event-skeleton__back {
+  display: flex;
+  align-items: center;
+  min-block-size: 25px;
+}
+
+.event-skeleton__back .skeleton {
+  block-size: 25px;
+  inline-size: 132px;
+}
+
 .playbill--skeleton {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+  min-block-size: 363px;
 }
 
 .playbill--skeleton .skeleton {
@@ -177,13 +193,67 @@
   background-size: 200% 100%;
 }
 
+.event-skeleton__cat {
+  block-size: 22px;
+  inline-size: 180px;
+}
+
 .event-skeleton__title {
   block-size: 44px;
   inline-size: 70%;
 }
 
-.event-skeleton__grid {
-  margin-block-start: var(--space-4);
+.event-skeleton__title-line {
+  block-size: 44px;
+  inline-size: 42%;
+}
+
+.event-skeleton__date {
+  block-size: 32px;
+  inline-size: 170px;
+}
+
+.event-skeleton__meta {
+  block-size: 18px;
+  inline-size: 55%;
+}
+
+.event-skeleton__foot {
+  block-size: 44px;
+  inline-size: 100%;
+  margin-block-start: auto;
+}
+
+.event-skeleton__panel-title {
+  inline-size: 45%;
+  margin-block-end: var(--space-4);
+}
+
+.event-skeleton__seats {
+  min-block-size: 500px;
+}
+
+.event-skeleton__about {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-block-size: 145px;
+}
+
+.event-skeleton__selection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 314px;
+}
+
+.event-skeleton__selection .skeleton--title {
+  inline-size: 55%;
+}
+
+.event-skeleton__cta {
+  block-size: 48px;
+  margin-block-start: auto;
 }
 
 @media (max-width: 960px) {
@@ -195,6 +265,18 @@
   .selection-panel {
     position: static;
   }
+
+  .playbill--skeleton {
+    min-block-size: 362px;
+  }
+
+  .event-skeleton__about {
+    min-block-size: 118px;
+  }
+
+  .event-skeleton__selection {
+    min-block-size: 289px;
+  }
 }
 
 @media (max-width: 560px) {
@@ -204,5 +286,35 @@
 
   .selection-panel {
     padding: var(--space-4);
+  }
+
+  .playbill--skeleton {
+    min-block-size: 462px;
+  }
+
+  .event-skeleton__seats {
+    min-block-size: 444px;
+  }
+
+  .event-skeleton__about {
+    min-block-size: 137px;
+  }
+
+  .event-skeleton__selection {
+    min-block-size: 281px;
+  }
+}
+
+@media (max-width: 440px) {
+  .playbill--skeleton {
+    min-block-size: 501px;
+  }
+
+  .event-skeleton__seats {
+    min-block-size: 495px;
+  }
+
+  .event-skeleton__selection {
+    min-block-size: 328px;
   }
 }

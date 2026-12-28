@@ -8,6 +8,12 @@
       content="بلیت همایش‌ها، کارگاه‌ها و جشنواره‌های دانشگاه؛ رویداد کالج."
     />
     <title>رویداد کالج</title>
+    <!-- Self-hosted Arabic-subset faces used above the fold (brand/headings = Lalezar,
+         body/UI = Vazirmatn). Preloading starts both fetches during HTML parse, before the
+         bundle runs, so the first render already uses the web fonts instead of swapping
+         them in (cuts the font-swap text reflow measured in Lighthouse mobile). -->
+    <link rel="preload" href="/fonts/Lalezar-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
